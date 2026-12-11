@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>钨矿价格回测系统 · 2002—2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2312161a'/%3E%3Cpath d='M16 5l2.2 7.4h7.8l-6.3 4.6 2.4 7.5L16 19.9l-6.1 4.6 2.4-7.5-6.3-4.6H14L16 5z' fill='%23d8913f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --panel2:#faf8f3; --line:#dcd6c8; --line2:#ece8df;
+  --txt:#1b1f24; --dim:#57606a; --faint:#818a94;
+  --amber:#ad6d1c; --amber2:#c8872b; --up:#bf3a2b; --down:#157a63;
+  --mono:"FangSong_GB2312","仿宋_GB2312","FangSong","仿宋",STFangsong,monospace;
+  --sans:"FangSong_GB2312","仿宋_GB2312","FangSong","仿宋",STFangsong,serif;
+  --serif:"FangSong_GB2312","仿宋_GB2312","FangSong","仿宋",STFangsong,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ===== 顶栏 ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);opacity:.35}
+.bar{max-width:1320px;margin:0 auto;padding:12px clamp(14px,3vw,28px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mark{width:26px;height:26px;flex:0 0 auto}
+.brand h1{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.06em}
+.brand span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.18em;margin-top:1px}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--dim);text-decoration:none;font-size:13px;padding:6px 11px;border-bottom:1px solid transparent;transition:.15s}
+nav a:hover{color:var(--txt);border-bottom-color:var(--amber)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);padding:5px 10px;font-size:12px;color:var(--dim);cursor:default}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--faint);box-shadow:0 0 0 0 rgba(0,0,0,0)}
+.dot.ok{background:var(--down);box-shadow:0 0 8px rgba(63,143,124,.5)}
+.dot.err{background:var(--up)}
+.dot.load{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+button{font-family:inherit;font-size:13px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);padding:7px 13px;cursor:pointer;transition:.15s;letter-spacing:.02em}
+button:hover{border-color:var(--amber);color:var(--amber2)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--amber);border-color:var(--amber);color:#17110a;font-weight:600}
+button.primary:hover{background:var(--amber2);border-color:var(--amber2);color:#17110a}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent}
+a.ghost-btn{font-family:inherit;font-size:13px;color:#17110a;background:var(--amber);border:1px solid var(--amber);padding:7px 13px;text-decoration:none;letter-spacing:.02em;font-weight:600;display:inline-flex;align-items:center;transition:.15s}
+a.ghost-btn:hover{background:var(--amber2);border-color:var(--amber2);color:#17110a}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* ===== 布局 ===== */
+main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(14px,3vw,28px) 80px}
+section{margin-top:clamp(34px,5vw,58px);scroll-margin-top:86px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:20px}
+.sec-head h2{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.04em}
+.sec-head b{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.14em;font-weight:400}
+.sec-head p{color:var(--faint);font-size:12.5px;margin-left:auto;max-width:56ch}
+
+/* ===== 概览 ===== */
+.lead{display:block;margin:2px 0 14px}
+.lead h2{font-family:var(--serif);font-size:clamp(26px,4.4vw,40px);line-height:1.25;letter-spacing:.03em;max-width:22ch}
+.lead h2 em{font-style:normal;color:var(--amber)}
+.lead p{color:var(--dim);font-size:14px;max-width:62ch}
+.lead .meta{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em}
+
+.kpis{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+.kpi{background:var(--panel);padding:14px 16px 16px;min-width:0}
+.kpi .k{font-size:11.5px;color:var(--faint);letter-spacing:.1em;display:flex;justify-content:space-between;gap:6px}
+.kpi .v{font-family:var(--mono);font-size:clamp(21px,2.6vw,27px);margin-top:6px;letter-spacing:-.03em}
+.kpi .v small{font-family:var(--sans);font-size:11px;color:var(--faint);letter-spacing:0;margin-left:4px}
+.kpi .s{font-size:11.5px;color:var(--dim);margin-top:4px}
+
+/* ===== 面板 ===== */
+.panel{background:var(--panel);border:1px solid var(--line);min-width:0}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.panel-h h3{font-size:13.5px;font-weight:600;letter-spacing:.03em}
+.panel-h .sub{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.panel-h .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px}
+.tabs button{padding:4px 9px;font-size:12px;border-color:var(--line2);background:transparent;color:var(--dim)}
+.tabs button.on{background:var(--amber);border-color:var(--amber);color:#17110a;font-weight:600}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.chartbox{padding:8px 6px 4px}
+.chart{width:100%;height:330px}
+.chart-lg{height:390px}
+.chart-sm{height:230px}
+.fallback{padding:40px 16px;text-align:center;color:var(--dim);font-size:13px}
+.chartnote{padding:0 14px 12px;font-size:12px;color:var(--faint);line-height:1.55}
+
+/* ===== 控制台 ===== */
+.rail{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line)}
+.rail-h{padding:11px 14px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;align-items:center}
+.rail-h h3{font-size:13.5px;font-weight:600}
+.rail-b{padding:14px;display:flex;flex-direction:column;gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:11.5px;color:var(--dim);letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px}
+.fld label b{font-family:var(--mono);color:var(--amber);font-weight:500}
+select,input[type=number],input[type=date]{font-family:var(--sans);font-size:15px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);padding:7px 9px;width:100%;border-radius:0;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;background:var(--amber);border:0;border-radius:50%}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--amber);border:0;border-radius:50%}
+.grp{border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:11px}
+.grp.off{display:none}
+.grp-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--faint)}
+label.chk{flex-direction:row;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);cursor:pointer}
+label.chk input{width:15px;height:15px;accent-color:var(--amber)}
+input[type=number]:disabled{opacity:.5}
+.hint{font-size:11.5px;color:var(--faint);line-height:1.5}
+.rail-f{padding:12px 14px;border-top:1px solid var(--line2);display:flex;gap:8px}
+.rail-f button{flex:1}
+
+/* ===== 绩效 ===== */
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.metric{background:var(--panel);padding:12px 14px;min-width:0}
+.metric .k{font-size:11.5px;color:var(--faint)}
+.metric .v{font-family:var(--mono);font-size:18px;margin-top:3px}
+.metric .n{font-size:11px;color:var(--faint);margin-top:2px;min-height:15px}
+.pos{color:var(--up)} .neg{color:var(--down)}
+.verdict{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--amber);background:var(--panel2);margin-bottom:14px;font-size:13px;color:var(--dim)}
+.verdict strong{color:var(--txt);font-weight:600}
+.verdict .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--amber)}
+
+/* ===== 周期 ===== */
+.tl{display:grid;grid-template-columns:56px 16px minmax(0,1fr);column-gap:10px;row-gap:16px;position:relative;padding:4px 0 4px 0}
+.tl::before{content:"";position:absolute;left:74px;top:10px;bottom:10px;width:1px;background:var(--line)}
+.tl-t{font-family:var(--mono);font-size:12.5px;color:var(--dim);text-align:right;align-self:start;padding-top:1px}
+.tl-dot{width:9px;height:9px;border-radius:50%;justify-self:center;margin-top:5px;position:relative;z-index:1;background:var(--amber);box-shadow:0 0 0 3px var(--panel)}
+.tl-dot.pk{background:var(--up);box-shadow:0 0 0 3px var(--panel)}
+.tl-dot.tr{background:var(--down);box-shadow:0 0 0 3px var(--panel)}
+.tl-c{min-width:0}
+.tl-c .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tl-c .h b{font-size:14px;font-weight:600}
+.tl-c .h span{font-family:var(--mono);font-size:13px;color:var(--txt)}
+.tl-c .h i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em}
+.tl-c p{font-size:12px;color:var(--faint);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.stat{background:var(--panel);padding:12px 14px}
+.stat .k{font-size:11.5px;color:var(--faint)}
+.stat .v{font-family:var(--mono);font-size:17px;margin-top:3px}
+.stat .n{font-size:11px;color:var(--faint)}
+
+/* ===== 表格 ===== */
+.tbl-wrap{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+thead th{position:sticky;top:0;background:var(--panel2);color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.06em;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);z-index:2}
+thead th:first-child{text-align:left}
+tbody td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line2);color:var(--txt);font-family:var(--mono);font-variant-numeric:tabular-nums}
+tbody td:first-child{text-align:left;font-family:var(--sans);color:var(--dim)}
+tbody tr:hover td{background:rgba(173,109,28,.06)}
+.mut{color:var(--faint)}
+.doc-tbl thead th{text-align:left}
+.doc-tbl tbody td{text-align:left;font-family:var(--sans);font-size:12.5px;line-height:1.75;color:var(--txt);word-break:break-word}
+.doc-tbl tbody td:first-child{color:var(--txt)}
+.doc-tbl strong{font-weight:600}
+
+/* ===== 量能 ===== */
+.facts{display:grid;grid-template-columns:1fr;gap:12px}
+.fact{border:1px solid var(--line2);padding:12px 14px;background:var(--panel2);border-top:2px solid var(--amber)}
+.fact .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--amber)}
+.fact .v{font-family:var(--mono);font-size:19px;margin:5px 0 3px}
+.fact p{font-size:12px;color:var(--faint);line-height:1.5}
+.fact .src{color:var(--dim);font-size:11px;margin-top:4px;display:block}
+.notice{border:1px solid var(--line);background:var(--panel2);padding:12px 14px;font-size:12.5px;color:var(--dim);line-height:1.6;border-left:3px solid var(--up)}
+
+/* ===== 行情 ===== */
+.quotes{display:flex;flex-direction:column;gap:1px;background:var(--line)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--panel);padding:10px 14px}
+.q .n{min-width:0}
+.q .n b{font-size:13.5px;font-weight:600;display:block}
+.q .n span{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.1em}
+.q .p{font-family:var(--mono);font-size:16px;text-align:right}
+.q .c{font-family:var(--mono);font-size:12px;text-align:right;min-width:66px}
+.q .p small{display:block;font-size:10px;color:var(--faint);font-family:var(--sans)}
+
+/* ===== 导入 ===== */
+.imp{display:grid;grid-template-columns:1fr;gap:12px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.addrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px}
+footer .note{font-size:11.5px;color:var(--faint);line-height:1.75;max-width:100%}
+footer .note a{color:var(--amber);text-decoration:none;border-bottom:1px solid rgba(173,109,28,.35);padding-bottom:1px}
+footer .note a:hover{border-bottom-color:var(--amber)}
+footer .note b{color:var(--dim);font-weight:500}
+.sig{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.14em;flex-wrap:wrap}
+
+/* ===== 弹窗 ===== */
+.mask{position:fixed;inset:0;background:rgba(32,36,40,.42);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+.mask.on{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);max-width:380px;width:100%;padding:20px}
+.modal h4{font-size:15px;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--dim);line-height:1.6}
+.modal .f{display:flex;gap:8px;margin-top:16px}
+.modal .f button{flex:1}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--panel2);border:1px solid var(--amber);color:var(--txt);padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:120}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:640px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .addrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .imp{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:900px){
+  .lead{grid-template-columns:1fr}
+  .stage{grid-template-columns:minmax(0,1fr) 318px;align-items:start}
+  .rail{position:sticky;top:72px}
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1100px){
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .g23{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+}
+@media (max-width:1099px){ .g2>*+*, .g23>*+*{margin-top:18px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 圆角与紧凑排版 ===== */
+.panel,.rail,.kpis,.metrics,.stats,.quotes,.tbl-wrap,.verdict,.notice,.fact{border-radius:12px}
+.panel,.rail,.kpis,.metrics,.stats,.quotes,.verdict,.notice{overflow:hidden}
+button,.pill,.tabs button,select,input[type=number],input[type=date],.chart,.toast,.modal{border-radius:9px}
+.fact{border-radius:11px}
+.stage{gap:14px}
+.chart-lg{height:352px}
+.chart{height:296px}
+.chart-sm{height:206px}
+.chartbox{padding:6px 4px 2px}
+section{margin-top:clamp(26px,3.2vw,40px)}
+main{padding-bottom:56px}
+.rail-b{gap:12px;padding:12px}
+.kpi{padding:12px 14px 13px}
+.metric{padding:10px 12px}
+.chartnote{padding:0 12px 10px}
+.facts{gap:10px}
+@media (min-width:900px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.panel-h .sub{margin-left:6px}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#ffffff" stroke="#dcd6c8"/><path d="M16 6l2 6.6h7l-5.7 4.1 2.2 6.6L16 19.3l-5.5 4 2.2-6.6L7 12.6h7L16 6z" fill="#ad6d1c"/></svg>
+      <div>
+        <h1>钨矿价格回测系统</h1>
+        <span>TUNGSTEN PRICE · BACKTEST LAB</span>
+      </div>
+    </div>
+    <nav>
+      <a href="#s-overview">概览</a>
+      <a href="#s-backtest">策略回测</a>
+      <a href="#s-rules">策略说明</a>
+      <a href="#s-cycle">周期分析</a>
+      <a href="#s-data">量能与数据</a>
+    </nav>
+    <div class="tools">
+      <div class="pill" title="当前价格数据来源">
+        <i class="dot ok" id="dataDot"></i><span id="dataPillText">内置长单序列</span>
+      </div>
+      <div class="pill"><span id="lastUpdate">—</span></div>
+      <button id="btnFetch" class="ghost">刷新行情</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ===== 概览 ===== -->
+<section id="s-overview">
+  <div class="lead">
+    <div class="meta" id="metaBar"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<!-- ===== 回测 ===== -->
+<section id="s-backtest">
+  <div class="sec-head">
+    <b>01 / BACKTEST</b>
+    <h2>策略回测</h2>
+    <p>原策略按周期位置分档定投；行情策略在此基础上按横盘／上涨／下跌判别结果叠加仓位因子，并对上涨段采用前重后轻递减定投。三方案同一口径回测，权益与回撤曲线叠加对比；买入价含成本加成，卖出按成交额计征 5% 税费。</p>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="panel">
+        <div class="panel-h">
+          <h3 id="mainChartTitle">章源钨业半月长单 · 价格与信号</h3>
+          <span class="sub" id="mainChartSub"></span>
+          <div class="right">
+            <div class="tabs" id="srcTabs">
+              <button data-src="half" class="on">半月长单</button>
+              <button data-src="year">年度均价</button>
+            </div>
+            <div class="tabs" id="keyTabs">
+              <button data-key="b" class="on">黑钨</button>
+              <button data-key="w">白钨</button>
+              <button data-key="a">APT</button>
+            </div>
+          </div>
+        </div>
+        <div class="chartbox"><div class="chart chart-lg" id="chartMain"></div></div>
+        <div class="chartnote">红三角为定投买点（共 <b id="noteBuys">—</b> 次，密集处重叠成带），灰竖线为周期分界，绿倒三角为卖出点；悬浮任一时点显示持仓成本价与浮动，虚线为持仓峰值与最高值回撤线。</div>
+      </div>
+
+      <div class="verdict" id="verdict"></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="panel" id="regimePanel" style="margin-top:14px"></div>
+    </div>
+
+    <div class="rail">
+      <div class="rail-h"><h3>参数</h3><span class="sub" id="railSub"></span></div>
+      <div class="rail-b">
+        <div class="fld">
+          <label for="strat">策略</label>
+          <select id="strat">
+            <option value="dca" selected>定投 · 按周期</option>
+            <option value="regime">优化方案 · 上涨递减定投</option>
+          </select>
+          <div class="hint">三方案在同一口径下同时回测、权益与回撤曲线叠加对比；选中后上方价格信号图与下方绩效指标切换为对应策略。优化方案每期先按指标判别横盘／上涨／下跌，上涨段初始系数 1.8、随后每半月按 0.97 递减至下限 0.6，横盘 0.6、下跌 0.15；恒定因子对照为上涨 1.0、横盘 0.5、下跌 0.1；出场规则与税费口径不变。</div>
+        </div>
+
+        <div class="grp" id="grpDCA">
+          <div class="grp-t">定投参数</div>
+          <div class="fld">
+            <label for="dcaTimesNum">定投期限（期数）</label>
+            <input type="number" id="dcaTimesNum" min="1" max="60" step="1" value="12">
+            <div class="hint" id="dcaTimesHint"></div>
+          </div>
+          <div class="fld">
+            <label class="chk" for="dcaForever"><input type="checkbox" id="dcaForever" checked> 持续定投（投至样本结束）</label>
+          </div>
+          <div class="fld">
+            <label for="dcaEvery">定投间隔</label>
+            <select id="dcaEvery"></select>
+            <div class="hint">每 N 期买入一次；半月数据以半月为 1 期，年度数据以 1 年为 1 期。</div>
+          </div>
+          <div class="fld">
+            <label for="seasonW">季节加仓权重</label>
+            <select id="seasonW">
+              <option value="off">关闭 · 每期等量</option>
+              <option value="warm" selected>温和权重 · 推荐</option>
+              <option value="prob">概率加权 · 激进</option>
+            </select>
+            <div class="hint" id="seasonHint">按年内规律调整每期吨位：1 月、4 月、6 月、7 月多买，12 月、3 月、5 月少买，全年总吨位不变。</div>
+          </div>
+          <div class="hint" id="dcaHint"></div>
+        </div>
+
+
+
+
+        <div class="grp">
+          <div class="grp-t">出场与成本</div>
+          <div class="fld">
+            <label for="chand">最高值回撤出场 · 高点回撤 <b id="chandVal">12%</b></label>
+            <input type="range" id="chand" min="1" max="20" step="1" value="12">
+          </div>
+          <div class="fld">
+            <label for="stopLoss">止损 · 相对买入均价 <b id="stopLossVal">8%</b></label>
+            <input type="range" id="stopLoss" min="1" max="30" step="1" value="8">
+          </div>
+          <div class="hint">最高值回撤按持仓期最高价回撤计；止损按买入均价下跌计，先触发者生效。5 亿元单账户推荐 8% / 12%：税后回撤 -14.21%、夏普 0.79；放宽到 10% / 15% 回撤会扩大到 -21.96%。出场当期停投、下一期恢复建仓。</div>
+          <div class="fld">
+            <label for="buyCost">买入成本加成 <b id="buyCostVal">5%</b></label>
+            <input type="range" id="buyCost" min="0" max="10" step="0.5" value="5">
+            <div class="hint">买入价 = 市价 ×(1+该比例)，卖出不计费用。</div>
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="qty">基准预算（万元/期）</label>
+          <input type="number" id="qty" value="400" min="50" step="10">
+          <div class="hint" id="qtyHint"></div>
+        </div>
+
+        <div class="fld">
+          <label class="chk" for="cycleMode"><input type="checkbox" id="cycleMode" checked> 中周期定投（单一账户 5 亿元）</label>
+          <div class="hint" id="cycleHint">开启后按 2015-11 / 2020-01 / 2023-04 / 2026-10 划轮：初始 5 亿元一次到位、不追加，每期按基准预算 × 周期系数 × 季节系数投入，出场当期停投、下一期恢复；关闭则按固定基准预算全样本投。</div>
+        </div>
+
+        <div class="fld">
+          <label for="capital">初始资金（万元）</label>
+          <input type="number" id="capital" value="50000" min="1000" step="1000">
+          <div class="hint">期初一次到位、全程不追加；卖出回款留在账户内可再投，收益率以初始资金为分母。</div>
+        </div>
+      </div>
+      <div class="rail-f">
+        <button class="primary" id="btnRun">运行回测</button>
+        <button class="ghost" id="btnReset">恢复默认</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 绩效 ===== -->
+<section>
+  <div class="sec-head">
+    <b>02 / PERFORMANCE</b>
+    <h2>收益率与回撤</h2>
+    <p>点图例可以只看其中几条曲线。</p>
+  </div>
+  <div class="g2">
+    <div class="panel">
+      <div class="panel-h"><h3>权益曲线</h3><span class="sub" id="eqSub">初始 5 亿元</span></div>
+      <div class="chartbox"><div class="chart" id="chartEquity"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>回撤</h3><span class="sub" id="ddSub">当前策略</span></div>
+      <div class="chartbox"><div class="chart" id="chartDD"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 策略与参数说明 ===== -->
+<section id="s-rules">
+  <div class="sec-head">
+    <b>03 / RULES</b>
+    <h2>策略与参数说明</h2>
+    <p>本页只保留一条定投策略：单一账户、初始 5 亿元、全程不追加；每期按预算制分批投入，仓位按中周期位置分档、买点按月度季节权重；出场交给止损与最高值回撤，出场当期停投、下一期恢复。下面是它的规则与参数。</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>定投怎么做</h3><span class="sub">价格万元/吨 · 持仓吨</span></div>
+    <div class="tbl-wrap" style="max-height:none">
+      <table class="doc-tbl">
+        <colgroup><col style="width:17%"><col style="width:29%"><col style="width:26%"><col style="width:28%"></colgroup>
+        <thead><tr><th>环节</th><th>规则</th><th>出场</th><th>资金与节奏</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>定投</strong><br><span class="mut">dca</span></td>
+            <td>单一账户分批建仓：每期投入 = 基准预算 400 万元 × 周期系数 × 季节系数，不低于账户现金的 2%；周期系数按相对本轮起点价的位置分档（低于起点 2.0、起点上方 15% 内 1.0、15%—40% 0.5、40% 以上 0.3），单期实物上限 100 吨。</td>
+            <td>跌破加权买入均价 −8% 止损，或自本轮高点回撤 12% 最高值回撤出场；<strong>出场当期停投</strong>、下一期恢复建仓；8% 止损触发时价格多在低位，不设冷却。</td>
+            <td>初始 5 亿元一次到位、不追加；卖出回款留在账户内可再投，收益率以 5 亿元为分母；回测期 253 次建仓、16 次出场。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="panel-h"><h3>参数含义与调法</h3><span class="sub">定投的全部参数</span></div>
+    <div class="tbl-wrap" style="max-height:none">
+      <table class="doc-tbl">
+        <colgroup><col style="width:22%"><col style="width:12%"><col style="width:36%"><col style="width:30%"></colgroup>
+        <thead><tr><th>参数</th><th>作用范围</th><th>含义</th><th>默认 / 怎么调</th></tr></thead>
+        <tbody>
+          <tr><td>基准预算（万元/期）</td><td>全部</td><td>每期基准投入金额；中周期模式再按周期位置（2.0 / 1.0 / 0.5 / 0.3）与季节权重缩放，不低于账户现金的 2%，单期实物上限 100 吨。投入金额 = 预算，数量 = 预算 ÷ 买入价。</td><td>默认 400 万元。调到 200 万元（约合 1% 现金）收益 +83.83%、回撤 -9.09%；调到 600 万元（约合 3%）收益 +204.05%、回撤 -11.80%。</td></tr>
+          <tr><td>买入成本加成</td><td>全部</td><td>在买入价上加价，模拟贸易商加价与资金占用，卖出不收费。</td><td>默认 5%；设 0 可看理想成交价下的结果。</td></tr>
+          <tr><td>止损 · 相对买入均价</td><td>全部</td><td>市价跌破加权买入均价的该比例就清仓，按持仓成本而非最高价计算。</td><td>默认 8%；放宽到 10% 并配合 15% 最高值回撤，回撤会扩大到 -19.70%。</td></tr>
+          <tr><td>最高值回撤出场 · 高点回撤</td><td>全部</td><td>自持仓期间最高价回落该比例就清仓，用于锁住趋势利润。</td><td>默认 12%；收紧到 10%（配合 6% 止损）回撤最小 -9.30%，但出场增至 22 次。</td></tr>
+          <tr><td>定投期限（期数）</td><td>定投</td><td>一共买几次；勾选「持续定投」则一直买到样本结束。</td><td>中周期模式下按轮次自动续投，本项失效；关闭中周期模式后按该期数投完即止。</td></tr>
+          <tr><td>定投间隔</td><td>定投</td><td>每几期买一次，与期限共同决定总买入次数和总投入。</td><td>默认每期；半月数据可按月（2 期）、季（6 期）、年（24 期），年度数据按年。</td></tr>
+                                      </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chartnote" style="padding:12px 14px 0">口径（卖出计征 5% 税费）：收益率 =（期末权益 − 初始资金 5 亿元）÷ 初始资金；卖出回款留在账户内可再投、不追加本金；每期投入受现金、100 吨上限与 2% 现金下限约束，出场当期停投、下一期恢复；价格基准取首末价涨幅、不含成本；两道出场每期先判止损、后判最高值回撤；卖出按成交额计征 5% 税费，未计仓储与滑点，成交按当期价格一次完成，不含滑点；本页按小数吨位逐期重跑，与报告（整吨取整）相差在 0.1 个百分点以内。</div>
+</section>
+
+<!-- ===== 周期 ===== -->
+<section id="s-cycle">
+  <div class="sec-head">
+    <b>04 / CYCLE</b>
+    <h2>周期性分析</h2>
+    <p>反转阈值 12%，样本 2002—2026 共 24 年，周期长度只作参照。</p>
+  </div>
+
+  <div class="g23">
+    <div class="panel">
+      <div class="panel-h"><h3>年度均价与同比</h3><span class="sub">65% 钨精矿 · 万元/吨</span></div>
+      <div class="chartbox"><div class="chart" id="chartYear"></div></div>
+      <div class="chartnote">半透明柱为推算值（2012、2019、2026）。长单序列自 2015-11 起，共 264 期，其中 2015—2019 年 117 期为按月度均价拆分的推算值。序列起点 2002 年均价 2.01 万元/吨，月度极值：2005-05 13.2 万、2008-12 5.8 万、2011-05 15.42 万、2015-11 5.46 万元/吨。</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>周期阶段</h3><span class="sub">峰谷识别</span></div>
+      <div class="tl" id="tlBox"></div>
+    </div>
+  </div>
+
+  <div class="stats" id="cycleStats" style="margin-top:18px"></div>
+
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-h"><h3>月度季节指数与年内高低点</h3><span class="sub">2015—2026 · 11 个年度周期</span></div>
+    <div class="chartbox"><div class="chart" id="chartSeason"></div></div>
+    <div class="chartnote">指数 = 各期价格 ÷ 当年均价，再按月平均；虚线为 1.0。12 月 1.118 全年最高，次高为 9 月、11 月 1.037；1 月 0.921 最低，7 月 0.950、6 月 0.968 次低。年度高点落在 3 月 3 次、12 月 2 次，6、9、2、8、4、5 月各 1 次；年度低点落在 1 月 4 次、4 月 2 次，12、8、6、3、10 月各 1 次。</div>
+    <div class="tbl-wrap" style="margin-top:14px;max-height:none">
+      <table>
+        <colgroup><col style="width:12%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:20%"><col style="width:40%"></colgroup>
+        <thead><tr><th>月份</th><th>季节指数</th><th>年度高点</th><th>年度低点</th><th>2026 年该月均价</th><th>建议仓位（温和）</th></tr></thead>
+        <tbody id="seasonBody"></tbody>
+      </table>
+    </div>
+    <div class="chartnote" style="margin-top:12px">据此在「参数 · 季节加仓权重」中选择温和或概率加权：买点仍是每 N 期一次，只调整该期吨位，全年总吨位不变，故计划资金基本不变。</div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-h"><h3>周期分段</h3><span class="sub" id="segCount"></span></div>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:16%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:36%"></colgroup>
+        <thead><tr><th>区间</th><th>方向</th><th>起点</th><th>终点</th><th>幅度</th><th>年均变化</th></tr></thead>
+        <tbody id="segBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 量能与数据 ===== -->
+<section id="s-data">
+  <div class="sec-head">
+    <b>05 / VOLUME &amp; DATA</b>
+    <h2>量能与数据</h2>
+    <p>钨无期货、无集中撮合，这里放四类可替代的旁证。</p>
+  </div>
+
+  <div class="notice" style="margin-bottom:16px">钨精矿<b>没有标准化成交量口径</b>，现货为招标、长单与零单议价，故不画成交量曲线，只列量化旁证。</div>
+
+  <div class="facts" id="facts"></div>
+
+  <div class="g2" style="margin-top:18px">
+    <div class="panel">
+      <div class="panel-h"><h3>关联标的行情</h3><span class="sub" id="quoteSub">东方财富 / 腾讯</span></div>
+      <div class="quotes" id="quoteBox"></div>
+      <div class="chartnote">个股成交量与成交额实时抓取，不代表钨精矿成交。</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>价格序列</h3><span class="sub" id="rowCount"></span><div class="right"><button class="ghost" id="btnExport">导出 CSV</button></div></div>
+      <div class="tbl-wrap">
+        <table>
+          <colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+          <thead><tr><th>日期</th><th>黑钨 55%</th><th>白钨 55%</th><th>APT</th><th>来源</th></tr></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:18px">
+    <div class="panel">
+      <div class="panel-h"><h3>导入与补录</h3><span class="sub">本地覆盖，存储于浏览器</span></div>
+      <div class="imp" style="padding:14px">
+        <div>
+          <div class="fld">
+            <label>CSV 导入</label>
+            <div class="file"><button style="width:100%">选择 CSV 文件</button><input type="file" id="fileInput" accept=".csv,text/csv"></div>
+          </div>
+          <div class="hint" style="margin-top:8px">表头需含 日期、黑钨、白钨、APT 四列，日期格式 2026-01-05。</div>
+          <div class="toolbar">
+            <button class="ghost" id="btnReset2">恢复内置序列</button>
+          </div>
+        </div>
+        <div>
+          <div class="addrow">
+            <div class="fld"><label for="mDate">日期</label><input type="date" id="mDate"></div>
+            <div class="fld"><label for="mB">黑钨</label><input type="number" id="mB" step="0.01" placeholder="35.00"></div>
+            <div class="fld"><label for="mW">白钨</label><input type="number" id="mW" step="0.01" placeholder="34.90"></div>
+            <div class="fld"><label for="mA">APT</label><input type="number" id="mA" step="0.01" placeholder="51.00"></div>
+          </div>
+          <div class="toolbar"><button id="btnAdd">追加一期</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>交易与定投记录</h3><span class="sub" id="footCount"></span><div class="right"><button class="ghost" id="btnExportTrades">导出</button></div></div>
+      <div class="tbl-wrap" style="max-height:340px">
+        <table>
+          <colgroup><col style="width:19%"><col style="width:14%"><col style="width:17%"><col style="width:15%"><col style="width:35%"></colgroup>
+          <thead><tr><th>日期</th><th>方向</th><th>成交价</th><th>金额（万元）</th><th>说明</th></tr></thead>
+          <tbody id="tblTrade"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="note">
+    <b>口径</b>　年度为 65% 钨精矿年均价，长单为章源半月长单（55% 级）；2012、2019、2026 为推算值。<br>
+    <b>数据源</b>　<a href="https://www.cs.com.cn/xwzx/201709/t20170913_5472879.html" target="_blank" rel="noopener">中国钨业协会</a>　·　<a href="https://paper.cnstock.com/html/2015-03/24/content_501465.htm" target="_blank" rel="noopener">洛阳钼业年报</a>　·　<a href="https://paper.cnstock.com/html/2016-04/28/content_669242.htm" target="_blank" rel="noopener">厦门钨业年报</a>　·　<a href="https://paper.cnstock.com/html/2019-04/23/content_1148834.htm" target="_blank" rel="noopener">广晟有色年报</a>　·　<a href="https://paper.cnstock.com/html/2025-04/22/content_2052421.htm" target="_blank" rel="noopener">章源钨业年报</a><br>
+    　　　　<a href="https://mkt.ciccwm.com/cc-content/detail/cms_173494696f774ac39e9d8d940b32ff2c?channel=db" target="_blank" rel="noopener">中金公司</a>　·　<a href="http://news.chinatungsten.com/pdf/overview-of-china-tungsten-price-in-2025-and-forecast-for-2026.pdf" target="_blank" rel="noopener">中钨在线</a>　·　<a href="https://news.smm.cn/live/metal/97" target="_blank" rel="noopener">SMM</a>　·　<a href="https://www.caixin.com/2026-07-03/102460681.html" target="_blank" rel="noopener">USGS / 财新</a><br>
+    <b>声明</b>　回测为逻辑演示，不含税费与仓储成本，历史结果不代表未来收益。
+  </div>
+  <div class="sig"><span>W-SERIES / v2 · 2026-11</span><span>PRICE ENGINE — LOCAL FIRST</span></div>
+</footer>
+</main>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h4 id="maskTitle">确认操作</h4>
+    <p id="maskText"></p>
+    <div class="f"><button class="ghost" id="maskCancel">取消</button><button class="primary" id="maskOk">确定</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 数据层 ===== */
+const SERIES_BUILTIN = [{"d":"2015-11-05","b":5.46,"w":5.36,"a":8.19,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2015-11-20","b":5.46,"w":5.36,"a":8.19,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2015-12-05","b":5.7,"w":5.6,"a":8.55,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2015-12-20","b":5.7,"w":5.6,"a":8.55,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-01-05","b":6.0,"w":5.9,"a":9.0,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-01-20","b":6.0,"w":5.9,"a":9.0,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-02-05","b":6.1,"w":6.0,"a":9.15,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-02-20","b":6.1,"w":6.0,"a":9.15,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-03-05","b":6.4,"w":6.3,"a":9.6,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-03-20","b":6.4,"w":6.3,"a":9.6,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-04-05","b":6.8,"w":6.7,"a":10.2,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-04-20","b":6.8,"w":6.7,"a":10.2,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-05-05","b":7.1,"w":7.0,"a":10.65,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-05-20","b":7.1,"w":7.0,"a":10.65,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-06-05","b":7.4,"w":7.3,"a":11.1,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-06-20","b":7.4,"w":7.3,"a":11.1,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-07-05","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-07-20","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-08-05","b":7.0,"w":6.9,"a":10.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-08-20","b":7.0,"w":6.9,"a":10.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-09-05","b":6.9,"w":6.8,"a":10.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-09-20","b":6.9,"w":6.8,"a":10.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-10-05","b":7.0,"w":6.9,"a":10.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-10-20","b":7.0,"w":6.9,"a":10.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-11-05","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-11-20","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-12-05","b":7.24,"w":7.14,"a":10.86,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2016-12-20","b":7.24,"w":7.14,"a":10.86,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-01-05","b":7.02,"w":6.92,"a":10.53,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-01-20","b":7.02,"w":6.92,"a":10.53,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-02-05","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-02-20","b":7.2,"w":7.1,"a":10.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-03-05","b":7.5,"w":7.4,"a":11.25,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-03-20","b":7.5,"w":7.4,"a":11.25,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-04-05","b":7.8,"w":7.7,"a":11.7,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-04-20","b":7.8,"w":7.7,"a":11.7,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-05-05","b":7.9,"w":7.8,"a":11.85,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-05-20","b":7.9,"w":7.8,"a":11.85,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-06-05","b":8.16,"w":8.06,"a":12.24,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-06-20","b":8.16,"w":8.06,"a":12.24,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-07-05","b":9.3,"w":9.2,"a":13.95,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-07-20","b":9.3,"w":9.2,"a":13.95,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-08-05","b":9.98,"w":9.88,"a":14.97,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-08-20","b":9.98,"w":9.88,"a":14.97,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-09-05","b":11.37,"w":11.27,"a":17.05,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-09-20","b":11.37,"w":11.27,"a":17.05,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-10-05","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-10-20","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-11-05","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-11-20","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-12-05","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2017-12-20","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-01-05","b":11.0,"w":10.9,"a":16.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-01-20","b":11.0,"w":10.9,"a":16.5,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-02-05","b":11.05,"w":10.95,"a":16.58,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-02-20","b":11.05,"w":10.95,"a":16.58,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-03-05","b":11.12,"w":11.02,"a":16.68,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-03-20","b":11.12,"w":11.02,"a":16.68,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-04-05","b":10.79,"w":10.69,"a":16.18,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-04-20","b":10.79,"w":10.69,"a":16.18,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-05-05","b":11.07,"w":10.97,"a":16.61,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-05-20","b":11.07,"w":10.97,"a":16.61,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-06-05","b":11.09,"w":10.99,"a":16.63,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-06-20","b":11.09,"w":10.99,"a":16.63,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-07-05","b":10.53,"w":10.43,"a":15.79,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-07-20","b":10.53,"w":10.43,"a":15.79,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-08-05","b":9.92,"w":9.82,"a":14.88,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-08-20","b":9.92,"w":9.82,"a":14.88,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-09-05","b":9.8,"w":9.7,"a":14.7,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-09-20","b":9.8,"w":9.7,"a":14.7,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-10-05","b":10.0,"w":9.9,"a":15.0,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-10-20","b":10.0,"w":9.9,"a":15.0,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-11-05","b":9.86,"w":9.76,"a":14.79,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-11-20","b":9.86,"w":9.76,"a":14.79,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-12-05","b":9.6,"w":9.5,"a":14.4,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2018-12-20","b":9.6,"w":9.5,"a":14.4,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-01-05","b":9.41,"w":9.31,"a":14.12,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-01-20","b":9.41,"w":9.31,"a":14.12,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-02-05","b":9.43,"w":9.33,"a":14.14,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-02-20","b":9.43,"w":9.33,"a":14.14,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-03-05","b":9.56,"w":9.46,"a":14.34,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-03-20","b":9.56,"w":9.46,"a":14.34,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-04-05","b":9.38,"w":9.28,"a":14.07,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-04-20","b":9.38,"w":9.28,"a":14.07,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-05-05","b":9.12,"w":9.02,"a":13.68,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-05-20","b":9.12,"w":9.02,"a":13.68,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-06-05","b":7.87,"w":7.77,"a":11.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-06-20","b":7.87,"w":7.77,"a":11.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-07-05","b":6.85,"w":6.75,"a":10.27,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-07-20","b":6.85,"w":6.75,"a":10.27,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-08-05","b":6.8,"w":6.7,"a":10.2,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-08-20","b":6.8,"w":6.7,"a":10.2,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-09-05","b":8.66,"w":8.56,"a":12.99,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-09-20","b":8.66,"w":8.56,"a":12.99,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-10-05","b":9.29,"w":9.19,"a":13.93,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-10-20","b":9.29,"w":9.19,"a":13.93,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-11-05","b":8.36,"w":8.26,"a":12.54,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-11-20","b":8.36,"w":8.26,"a":12.54,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-12-05","b":8.65,"w":8.55,"a":12.98,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2019-12-20","b":8.65,"w":8.55,"a":12.98,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2020-01-05","b":8.75,"w":8.65,"a":13.12,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-01-20","b":8.75,"w":8.65,"a":13.12,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2020-02-05","b":9.0,"w":8.9,"a":13.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-02-20","b":9.1,"w":9.0,"a":13.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-03-05","b":9.1,"w":9.0,"a":13.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-03-20","b":8.3,"w":8.2,"a":12.45,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-04-05","b":7.3,"w":7.2,"a":10.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-04-20","b":7.5,"w":7.4,"a":11.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-05-05","b":7.88,"w":7.78,"a":11.82,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-05-20","b":8.0,"w":7.9,"a":12.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-06-05","b":7.9,"w":7.8,"a":11.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-06-20","b":7.8,"w":7.7,"a":11.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-07-05","b":7.8,"w":7.7,"a":11.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-07-20","b":7.95,"w":7.85,"a":11.93,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-08-05","b":8.1,"w":8.0,"a":12.15,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-08-20","b":8.2,"w":8.1,"a":12.3,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-09-05","b":8.3,"w":8.2,"a":12.45,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2020-09-20","b":8.4,"w":8.3,"a":12.6,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-10-05","b":8.3,"w":8.2,"a":12.45,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-10-20","b":8.2,"w":8.1,"a":12.3,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-11-05","b":8.2,"w":8.1,"a":12.3,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2020-11-20","b":8.2,"w":8.1,"a":12.3,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-12-05","b":8.3,"w":8.2,"a":12.45,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2020-12-20","b":8.3,"w":8.2,"a":12.45,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-01-05","b":8.58,"w":8.48,"a":12.87,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-01-20","b":8.7,"w":8.6,"a":13.05,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-02-05","b":9.0,"w":8.9,"a":13.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-02-20","b":9.1,"w":9.0,"a":13.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-03-05","b":9.45,"w":9.35,"a":14.17,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-03-20","b":9.2,"w":9.1,"a":13.8,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-04-05","b":9.3,"w":9.2,"a":13.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-04-20","b":9.5,"w":9.4,"a":14.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-05-05","b":9.5,"w":9.4,"a":14.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-05-20","b":9.5,"w":9.4,"a":14.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-06-05","b":9.5,"w":9.4,"a":14.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-06-20","b":9.55,"w":9.45,"a":14.33,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-07-05","b":9.95,"w":9.85,"a":14.92,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-07-20","b":10.2,"w":10.1,"a":15.3,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-08-05","b":10.95,"w":10.85,"a":16.42,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-08-20","b":11.15,"w":11.05,"a":16.73,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-09-05","b":10.8,"w":10.7,"a":16.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-09-20","b":11.05,"w":10.95,"a":16.58,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-10-05","b":11.1,"w":11.0,"a":16.65,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-10-20","b":11.0,"w":10.9,"a":16.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-11-05","b":11.05,"w":10.95,"a":16.58,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-11-20","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2021-12-05","b":10.5,"w":10.4,"a":15.75,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2021-12-20","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2022-01-05","b":11.0,"w":10.9,"a":16.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-01-20","b":11.35,"w":11.25,"a":17.02,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-02-05","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-02-20","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-03-05","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-03-20","b":11.65,"w":11.55,"a":17.48,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-04-05","b":11.8,"w":11.7,"a":17.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-04-20","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-05-05","b":11.25,"w":11.15,"a":16.88,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-05-20","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-06-06","b":10.75,"w":10.65,"a":16.12,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-06-20","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-07-05","b":10.7,"w":10.6,"a":16.05,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-07-20","b":10.9,"w":10.8,"a":16.35,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-08-05","b":11.3,"w":11.2,"a":16.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-08-20","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-09-05","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-09-20","b":11.4,"w":11.3,"a":17.1,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-10-08","b":11.05,"w":10.95,"a":16.58,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-10-20","b":10.8,"w":10.7,"a":16.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-11-07","b":10.6,"w":10.5,"a":15.9,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-11-21","b":10.65,"w":10.55,"a":15.98,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-12-05","b":10.85,"w":10.75,"a":16.27,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2022-12-20","b":11.2,"w":11.1,"a":16.8,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-01-10","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-01-20","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2023-02-06","b":11.9,"w":11.8,"a":17.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-02-20","b":11.8,"w":11.7,"a":17.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-03-07","b":11.6,"w":11.5,"a":17.4,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-03-20","b":11.5,"w":11.4,"a":17.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-04-06","b":11.3,"w":11.2,"a":16.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-04-20","b":11.6,"w":11.5,"a":17.4,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-05-05","b":11.9,"w":11.8,"a":17.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-05-20","b":11.85,"w":11.75,"a":17.77,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-06-05","b":11.9,"w":11.8,"a":17.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-06-20","b":11.85,"w":11.75,"a":17.77,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-07-05","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-07-20","b":11.6,"w":11.5,"a":17.4,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-08-07","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-08-20","b":11.95,"w":11.85,"a":17.92,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-09-05","b":11.85,"w":11.75,"a":17.77,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-09-20","b":11.85,"w":11.75,"a":17.77,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-10-07","b":11.8,"w":11.7,"a":17.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-10-20","b":11.75,"w":11.65,"a":17.62,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-11-06","b":11.7,"w":11.6,"a":17.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-11-20","b":11.8,"w":11.7,"a":17.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-12-05","b":11.9,"w":11.8,"a":17.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2023-12-20","b":12.05,"w":11.95,"a":18.08,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-01-05","b":12.0,"w":11.9,"a":18.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-01-20","b":12.1,"w":12.0,"a":18.15,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-02-01","b":12.15,"w":12.05,"a":18.23,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-02-20","b":12.2,"w":12.1,"a":18.3,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-03-05","b":12.35,"w":12.25,"a":18.52,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-03-20","b":12.45,"w":12.35,"a":18.67,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-04-03","b":12.65,"w":12.55,"a":18.98,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-04-20","b":13.25,"w":13.15,"a":19.88,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-05-07","b":14.35,"w":14.25,"a":21.52,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-05-20","b":15.6,"w":15.5,"a":23.4,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-06-05","b":15.1,"w":15.0,"a":22.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-06-20","b":14.35,"w":14.25,"a":21.52,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-07-05","b":13.45,"w":13.35,"a":20.17,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-07-20","b":12.8,"w":12.7,"a":19.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-08-06","b":13.0,"w":12.9,"a":19.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-08-20","b":13.45,"w":13.35,"a":20.17,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-09-05","b":13.8,"w":13.7,"a":20.7,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-09-20","b":13.5,"w":13.4,"a":20.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-10-09","b":13.7,"w":13.6,"a":20.55,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-10-21","b":13.85,"w":13.75,"a":20.77,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-11-05","b":13.95,"w":13.85,"a":20.92,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-11-20","b":14.2,"w":14.1,"a":21.3,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-12-05","b":14.05,"w":13.95,"a":21.08,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2024-12-20","b":14.0,"w":13.9,"a":21.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-01-06","b":14.15,"w":14.05,"a":21.23,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-01-20","b":14.3,"w":14.2,"a":21.45,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-02-05","b":14.3,"w":14.2,"a":21.45,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-02-20","b":14.15,"w":14.05,"a":21.23,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-03-05","b":13.9,"w":13.8,"a":20.85,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-03-20","b":13.75,"w":13.65,"a":20.62,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-04-03","b":14.3,"w":14.2,"a":21.45,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2025-04-20","b":15.2,"w":15.1,"a":22.8,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2025-05-05","b":15.6,"w":15.5,"a":23.4,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2025-05-20","b":16.35,"w":16.25,"a":24.53,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-06-05","b":17.1,"w":17.0,"a":25.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-06-20","b":17.0,"w":16.9,"a":25.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-07-21","b":18.0,"w":17.9,"a":27.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-08-05","b":19.25,"w":19.15,"a":28.88,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-08-20","b":21.1,"w":21.0,"a":31.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-09-05","b":28.0,"w":27.9,"a":42.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-09-20","b":27.6,"w":27.5,"a":41.4,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2025-10-20","b":27.3,"w":27.2,"a":40.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-11-05","b":30.9,"w":30.8,"a":46.35,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-11-20","b":32.8,"w":32.7,"a":49.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-12-05","b":35.0,"w":34.9,"a":52.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2025-12-20","b":44.8,"w":44.7,"a":67.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-01-05","b":46.0,"w":45.9,"a":69.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-01-20","b":50.0,"w":49.9,"a":75.0,"src":"章源钨业 55% 黑钨精矿半月长单（推算）"},{"d":"2026-02-05","b":67.0,"w":66.9,"a":100.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-02-24","b":73.0,"w":72.9,"a":109.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-03-06","b":90.0,"w":89.9,"a":135.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-03-20","b":102.0,"w":101.9,"a":153.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-04-07","b":93.0,"w":92.9,"a":139.5,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-04-20","b":88.5,"w":88.4,"a":132.75,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-05-05","b":70.0,"w":69.9,"a":105.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-05-20","b":41.4,"w":41.3,"a":62.1,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-06-05","b":50.5,"w":50.4,"a":75.75,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-06-18","b":52.0,"w":51.9,"a":78.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-07-06","b":44.8,"w":44.7,"a":67.2,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-07-20","b":41.1,"w":41.0,"a":61.65,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-08-05","b":41.2,"w":41.1,"a":61.8,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-08-20","b":41.5,"w":41.4,"a":62.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-09-05","b":41.3,"w":41.2,"a":61.95,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-09-20","b":40.0,"w":39.9,"a":60.0,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-10-05","b":36.5,"w":36.4,"a":54.75,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-10-20","b":34.4,"w":34.3,"a":51.6,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-11-06","b":37.5,"w":37.4,"a":56.25,"src":"章源钨业 55% 黑钨精矿半月长单"},{"d":"2026-11-20","b":39.5,"w":39.4,"a":59.25,"src":"章源钨业 55% 黑钨精矿半月长单"}];
+
+/* 年度序列：65% 钨精矿年均价（万元/吨） */
+const YEARLY = [
+  {y:2002, p:2.01, est:false, src:"中国钨协：全年均价 20123 元/吨（新浪财经引述）"},
+  {y:2003, p:2.41, est:false, src:"中国钨协：全年均价 24067 元/吨，同比+19.6%"},
+  {y:2004, p:3.50, est:false, src:"章源钨业招股书：全年均价 35042 元/吨"},
+  {y:2005, p:8.67, est:false, src:"章源钨业招股书：全年均价 86691 元/吨，同比+147%"},
+  {y:2006, p:10.59, est:false, src:"章源钨业招股书：全年均价 105875 元/吨"},
+  {y:2007, p:9.66, est:false, src:"章源钨业招股书：全年均价 96608 元/吨"},
+  {y:2008, p:8.14, est:false, src:"章源钨业招股书：全年均价 81367 元/吨"},
+  {y:2009, p:6.33, est:false, src:"章源钨业招股书：全年均价 63300 元/吨，周期低点"},
+  {y:2010, p:8.57, est:false, src:"中国有色金属工业统计：全年均价 8.57 万元/吨，同比+37.3%"},
+  {y:2011, p:13.58, est:false, src:"中国钨协：1—8月累计均价，历史高位"},
+  {y:2012, p:12.04, est:true,  src:"按2013年12.86万元、同比+6.81%反推"},
+  {y:2013, p:12.86, est:false, src:"《钨选矿年评》：全年均价"},
+  {y:2014, p:10.38, est:false, src:"洛阳钼业年报：同比-16.52%"},
+  {y:2015, p:7.10,  est:false, src:"厦门钨业年报：同比-33%，区间4.9—8.7"},
+  {y:2016, p:7.08,  est:false, src:"广晟有色问询回复：WO3 65%"},
+  {y:2017, p:9.04,  est:false, src:"广晟有色问询回复"},
+  {y:2018, p:10.64, est:false, src:"广晟有色问询回复（厦钨口径10.57）"},
+  {y:2019, p:8.60,  est:true,  src:"按章源半年9.23与下半年低位粗算"},
+  {y:2020, p:8.30,  est:false, src:"中金公司 / 亚洲金属网"},
+  {y:2021, p:10.20, est:false, src:"中金公司 / 亚洲金属网"},
+  {y:2022, p:11.30, est:false, src:"中金公司 / 亚洲金属网"},
+  {y:2023, p:11.90, est:false, src:"中金公司（中钨在线12.01）"},
+  {y:2024, p:13.63, est:false, src:"章源钨业年报：亚洲金属网口径"},
+  {y:2025, p:21.60, est:false, src:"章源钨业年报：同比+58.47%"},
+  {y:2026, p:64.90, est:true,  src:"由2026年55%长单均价按1.18折算"}
+];
+
+/* 年度序列转为回测行（65% 口径，日期取年中） */
+const YEARLY_ROWS = YEARLY.map(y => ({ d: y.y + "-07-01", b: y.p, w: y.p, a: y.p, src: y.src, est: y.est, y: y.y }));
+
+const SYMBOL_META = {
+  b:{name:"黑钨精矿 55%", unit:"万元/吨", color:"#ad6d1c"},
+  w:{name:"白钨精矿 55%", unit:"万元/吨", color:"#6f8494"},
+  a:{name:"仲钨酸铵 APT", unit:"万元/吨", color:"#957d47"}
+};
+
+const QUOTE_LIST = [
+  {name:"章源钨业", secid:"0.002378", code:"sz002378", tag:"002378.SZ"},
+  {name:"中钨高新", secid:"0.000657", code:"sz000657", tag:"000657.SZ"},
+  {name:"厦门钨业", secid:"1.600549", code:"sh600549", tag:"600549.SH"}
+];
+
+const STORE_KEY = "wprice:series:v3";
+const state = {
+  rows: SERIES_BUILTIN.map(r=>({...r})),
+  key: "b",
+  mode: "half",
+  active: [],
+  result: null,
+  results: {},
+  cfg: null,
+  quotes: {},
+  legendHidden: {},
+  autoTimer: null
+};
+/* ===== 工具 ===== */
+const toTs = d => new Date(d + "T00:00:00").getTime();
+const fmt = (v, n = 2) => (Math.abs(v) >= 1000 ? v.toLocaleString("zh-CN", {minimumFractionDigits: n, maximumFractionDigits: n}) : v.toFixed(n));
+const pct = v => (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const bias = v => (v > 0 ? "pos" : v < 0 ? "neg" : "mut");
+
+function sma(vals, n) {
+  const out = [];
+  for (let i = 0; i < vals.length; i++) {
+    if (i < n - 1) { out.push(null); continue; }
+    let s = 0;
+    for (let j = i - n + 1; j <= i; j++) s += vals[j];
+    out.push(s / n);
+  }
+  return out;
+}
+
+/* ===== 信号生成 ===== */
+function genPosition(prices, cfg) {
+  const n = prices.length;
+  const pos = new Array(n).fill(0);
+  if (cfg.strategy === "ma") {
+    const f = sma(prices, cfg.fast), s = sma(prices, cfg.slow);
+    for (let i = 0; i < n; i++) {
+      pos[i] = (f[i] != null && s[i] != null && f[i] > s[i]) ? 1 : 0;
+    }
+  }
+  if (cfg.strategy === "mom") {
+    for (let i = 0; i < n; i++) {
+      pos[i] = i >= cfg.kwin && prices[i] > prices[i - cfg.kwin] ? 1 : 0;
+    }
+  }
+  if (cfg.strategy === "brk") {
+    const N = cfg.nwin;
+    for (let i = 0; i < n; i++) {
+      if (i < N) { pos[i] = 0; continue; }
+      let hi = -Infinity, lo = Infinity;
+      for (let j = i - N; j < i; j++) { hi = Math.max(hi, prices[j]); lo = Math.min(lo, prices[j]); }
+      pos[i] = prices[i] > hi ? 1 : prices[i] < lo ? 0 : pos[i - 1];
+    }
+  }
+  return pos;
+}
+
+/* ===== 季节权重 =====
+   由 2015—2026 年 264 期长单样本统计：各月价格÷当年均价得季节指数，再按年度高低点
+   出现月份的概率折中取整。买点不变（仍每 N 期一次），只调该期吨位，全年总量不变。 */
+const SEASON_W = {
+  warm: [1.41, 0.94, 0.75, 1.22, 0.75, 1.22, 1.13, 0.94, 0.94, 1.13, 0.94, 0.56],
+  prob: [2.21, 0.55, 0.55, 0.55, 0.55, 1.66, 1.11, 0.55, 1.11, 1.66, 1.11, 0.33]
+};
+function seasonMul(cfg, rows) {
+  if (cfg.cycleMode) return rows.map(r => { const m = new Date(r.d).getMonth() + 1; if (m === 12) return 0.40; const v = 1 / (CYCLE_SEASON[m] || 1); return Math.max(0.7, Math.min(1.35, v)); });
+  const w = SEASON_W[cfg.season];
+  if (!w) return null;
+  const arr = rows.map(r => w[new Date(r.d).getMonth()] || 1);
+  const mean = arr.reduce((a, b) => a + b, 0) / (arr.length || 1) || 1;
+  return arr.map(v => v / mean);
+}
+
+/* ===== 中周期定投参数 =====
+   周期按“谷底到谷底”事后划分（与报告 06 节一致）；单一账户、初始 5 亿元，全程不追加，
+   卖出回款留在账户内可再投。每期投入 = 基准预算 400 万元 × 周期系数 × 季节系数，
+   不低于账户现金的 2%；周期系数按相对本轮起点价的位置分档（2.0 / 1.0 / 0.5 / 0.3），
+   单期实物上限 100 吨。出场当期停投，下一期恢复建仓。 */
+const CYCLE_START_DATES = ["2015-11-05", "2020-01-05", "2023-04-05", "2026-10-05"];
+const BASE_BUDGET = 400;      // 万元 / 期
+const CASH_FLOOR = 0.02;      // 账户现金的 2% 为下限
+const MAX_TONS = 100;         // 单期实物上限
+const COOLDOWN_SLOTS = 0;     // 出场后不设冷却，下一期恢复建仓
+function posScale(px, startPx) {
+  if (!(startPx > 0)) return 1.0;
+  const r = px / startPx;
+  if (r < 1) return 2.0;
+  if (r <= 1.15) return 1.0;
+  if (r <= 1.40) return 0.5;
+  return 0.3;
+}
+const CYCLE_SEASON = {1: 0.921, 2: 0.975, 3: 1.022, 4: 1.012, 5: 0.983, 6: 0.968, 7: 0.950, 8: 0.970, 9: 1.037, 10: 1.015, 11: 1.037, 12: 1.118};
+
+/* ===== 组合式回测引擎 =====
+   资金以万元计、持仓以吨计：每次买入 = 数量 × 市价(万元/吨) ×(1+成本加成)，轮内累计买入额不超过该轮额度；
+   所有策略共用两道出场：跌破买入均价 5% 的止损，以及自持仓高点回撤的最高值回撤。
+   定投为持续定投，止损或最高值回撤清仓后在下一个定投期继续买入。 */
+
+/* ===== 中周期定投引擎（与报告 cycle_pool.run 口径一致） ===== */
+function cycleSeasonW(month) {
+  if (month === 12) return 0.40;
+  const v = 1 / (CYCLE_SEASON[month] || 1);
+  return Math.max(0.7, Math.min(1.35, v));
+}
+
+function engineCycle(rows, key, cfg) {
+  const prices = rows.map(r => r[key]);
+  const ts = rows.map(r => toTs(r.d));
+  const n = prices.length;
+  const k = 1 + cfg.buyCost / 100, sl = cfg.stopLoss / 100, ch = cfg.chand / 100;
+  const TAX = 0.05;   // 卖出按成交额计征 5% 税费
+  const base = Math.max(10, cfg.qty > 0 ? cfg.qty : BASE_BUDGET);
+  const cyc = rows.map(r => {
+    let idx = 0;
+    CYCLE_START_DATES.forEach((d, j) => { if (r.d >= d) idx = j; });
+    return idx;
+  });
+  let cash = cfg.capital, units = 0, avg = 0, peak = 0, takeLv = 0;
+  let cur = -1, startPx = 0, cool = 0;
+  const equity = [], dd = [], trades = [], posArr = [], costLine = [];
+  let peakEq = cfg.capital;
+
+  for (let i = 0; i < n; i++) {
+    const px = prices[i];
+    if (cyc[i] !== cur) { cur = cyc[i]; startPx = px; peak = 0; takeLv = 0; }
+    let exited = false;
+
+    if (units > 0 && avg > 0 && px <= avg * (1 - sl)) {
+      const amt = units * px, net = amt * (1 - TAX);
+      cash += net;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units,
+        note: "止损 · 低于买入均价" + cfg.stopLoss + "%", pnl: net - units * avg,
+        ret: net / (units * avg) - 1 });
+      units = 0; avg = 0; peak = 0; takeLv = 0; exited = true;
+    }
+
+    if (units > 0 && avg > 0 && takeLv === 0 && px >= avg * 1.20) {
+      const u = Math.min(units, Math.max(0.5, units * 0.2));
+      const amt = u * px, net = amt * (1 - TAX);
+      cash += net; units -= u; takeLv = 1;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units: u,
+        note: "止盈 · 高于均价20%", pnl: net - u * avg, ret: net / (u * avg) - 1 });
+      if (units <= 0.5) { units = 0; avg = 0; peak = 0; takeLv = 0; }
+    }
+
+    if (units > 0 && peak > 0 && px <= peak * (1 - ch)) {
+      const amt = units * px, net = amt * (1 - TAX);
+      cash += net;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units,
+        note: "最高值回撤 · 自本轮高点回撤" + cfg.chand + "%", pnl: net - units * avg,
+        ret: net / (units * avg) - 1 });
+      units = 0; avg = 0; peak = 0; takeLv = 0; exited = true;
+    }
+
+    if (units > 0) peak = Math.max(peak, px);
+
+    if (!exited && cool === 0 && cash > 0) {
+      const sc = posScale(px, startPx) * cycleSeasonW(new Date(rows[i].d).getMonth() + 1);
+      let budget = base * sc;
+      if (CASH_FLOOR > 0) budget = Math.max(budget, cash * CASH_FLOOR * sc);
+      const unitCost = px * k;
+      const afford = cash / unitCost;
+      const u = Math.min(MAX_TONS, budget / unitCost, afford);
+      if (u >= 0.5) {
+        const amt = u * unitCost;
+        cash -= amt; units += u;
+        avg = (avg * (units - u) + unitCost * u) / units;
+        trades.push({ t: ts[i], i, type: "buy", px: unitCost, amt, units: u,
+          note: "周期" + (cur + 1) + " 建仓" });
+      }
+    }
+
+    if (cool > 0) cool -= 1;
+    const eq = cash + units * px;
+    equity.push(eq);
+    peakEq = Math.max(peakEq, eq);
+    dd.push(eq / peakEq - 1);
+    posArr.push(units > 0 ? 1 : 0);
+    costLine.push(units > 0 ? +avg.toFixed(2) : 0);
+  }
+
+  const years = Math.max(0.05, (ts[n - 1] - ts[0]) / (365.25 * 864e5));
+  const capAlloc = cfg.capital;
+  const total = equity[n - 1] / capAlloc - 1;
+  const ann = Math.pow(1 + total, 1 / years) - 1;
+  let mdd = 0;
+  dd.forEach(v => { if (v < mdd) mdd = v; });
+  const rets = [];
+  for (let i = 1; i < n; i++) rets.push(equity[i] / equity[i - 1] - 1);
+  const mean = rets.reduce((a, b) => a + b, 0) / (rets.length || 1);
+  const sd = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length || 1)) || 1e-9;
+  const ppy = rets.length / years;
+  const sharpe = (mean / sd) * Math.sqrt(ppy);
+  const sells = trades.filter(t => t.type === "sell");
+  const wins = sells.filter(t => (t.pnl || 0) > 0).length;
+  const bench = prices[n - 1] / prices[0] - 1;
+  const exposure = posArr.reduce((a, b) => a + b, 0) / n;
+  const invested = trades.filter(t => t.type === "buy").reduce((a, b) => a + b.amt, 0);
+
+  return {
+    rows, prices, ts, equity, dd, trades, posArr, sig: null, cost: costLine,
+    stats: {
+      total, ann, mdd, sharpe, pnl: equity[n - 1] - capAlloc,
+      buys: trades.filter(t => t.type === "buy").length,
+      sells: sells.length, wins,
+      winRate: sells.length ? wins / sells.length : null,
+      invested, util: invested / capAlloc, exposure, bench,
+      excess: total - bench,
+      years, cycleMode: true, capital: capAlloc, open: units > 0,
+      avgCost: units > 0 ? avg : 0, exitReason: "—", unitsEnd: units
+    }
+  };
+}
+
+/* ===== 行情判别（与报告指标口径一致：主窗 10 期、辅窗 5 期） ===== */
+function regimeWin(prices, i, w) {
+  const win = prices.slice(i - w + 1, i + 1);
+  const ys = win.map(p => Math.log(p));
+  const n = ys.length;
+  const xs = win.map((_, k) => k);
+  const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxx = 0, sxy = 0, sst = 0;
+  for (let k = 0; k < n; k++) { sxx += (xs[k] - mx) ** 2; sxy += (xs[k] - mx) * (ys[k] - my); sst += (ys[k] - my) ** 2; }
+  const b = sxx > 0 ? sxy / sxx : 0;
+  const ssr = ys.reduce((s, y, k) => s + (y - (my + b * (xs[k] - mx))) ** 2, 0);
+  const r2 = sst > 0 ? 1 - ssr / sst : 0;
+  const ma = win.reduce((a, b) => a + b, 0) / n;
+  const bias = win[n - 1] / ma - 1;
+  let up = 0; for (let k = 1; k < n; k++) if (win[k] > win[k - 1]) up++;
+  const upr = up / (n - 1);
+  const half = Math.floor(n / 2);
+  const fh = Math.max(...win.slice(0, half)), fl = Math.min(...win.slice(0, half));
+  const sh = Math.max(...win.slice(half)), sl = Math.min(...win.slice(half));
+  const arr = (sh >= fh && sl >= fl) ? "抬升" : (sh <= fh && sl <= fl) ? "下移" : "纠缠";
+  let cross = 0;
+  for (let k = 1; k < n; k++) {
+    const mk = win.slice(0, k + 1).reduce((a, b) => a + b, 0) / (k + 1);
+    const mp = win.slice(0, k).reduce((a, b) => a + b, 0) / k;
+    if ((win[k] - mk) * (win[k - 1] - mp) < 0) cross++;
+  }
+  const amp = Math.max(...win) / Math.min(...win) - 1;
+  return { K: b * w, R2: r2, BIAS: bias, upr, arr, cross, amp };
+}
+function classifyRegime(prices, i) {
+  if (i < 9) return "横盘";
+  const m = regimeWin(prices, i, 10), ms = regimeWin(prices, i, 5);
+  if (m.R2 < 0.40 && Math.abs(m.BIAS) < 0.05 && m.amp < 0.15 && m.cross >= 1) return "横盘";
+  if ((m.R2 >= 0.40 || ms.K > 0.06) && m.K > 0.03 && m.BIAS > 0.02 && m.arr === "抬升") return "上涨";
+  if ((m.R2 >= 0.40 || ms.K < -0.06) && m.K < -0.03 && m.BIAS < -0.02 && m.arr === "下移") return "下跌";
+  return "横盘";
+}
+const REGIME_COLOR = { "横盘": "rgba(154,165,177,.20)", "上涨": "rgba(200,134,26,.18)", "下跌": "rgba(62,107,142,.22)" };
+/* 行情仓位参数：orig 恒定因子基线；opt 上涨段前重后轻递减（初始 1.8、每半月 0.97 衰减、下限 0.6） */
+const REGIME_PARAMS = {
+  orig: { up0: 1.0, decay: 1.0, floor: 1.0, flat: 0.5, down: 0.1 },
+  opt:  { up0: 1.8, decay: 0.97, floor: 0.6, flat: 0.6, down: 0.15 }
+};
+
+/* 行情策略：在中周期定投节奏上叠加行情状态仓位因子；参数决定恒定因子或上涨段前重后轻递减，出场规则与税费口径不变 */
+function engineRegime(rows, key, cfg, params) {
+  const p = params || REGIME_PARAMS.opt;
+  const prices = rows.map(r => r[key]);
+  const ts = rows.map(r => toTs(r.d));
+  const n = prices.length;
+  const k = 1 + cfg.buyCost / 100, sl = cfg.stopLoss / 100, ch = cfg.chand / 100;
+  const TAX = 0.05;
+  const base = Math.max(10, cfg.qty > 0 ? cfg.qty : BASE_BUDGET);
+  const cyc = rows.map(r => { let idx = 0; CYCLE_START_DATES.forEach((d, j) => { if (r.d >= d) idx = j; }); return idx; });
+  let cash = cfg.capital, units = 0, avg = 0, peak = 0, takeLv = 0;
+  let cur = -1, startPx = 0, cool = 0, upStreak = 0;
+  const equity = [], dd = [], trades = [], posArr = [], costLine = [], states = [], factors = [];
+  let peakEq = cfg.capital;
+  const stateDist = { "上涨": 0, "横盘": 0, "下跌": 0 };
+
+  for (let i = 0; i < n; i++) {
+    const px = prices[i];
+    const state = classifyRegime(prices, i);
+    let factor;
+    if (state === "上涨") {
+      factor = Math.max(p.floor, p.up0 * Math.pow(p.decay, upStreak)); upStreak++;
+    } else {
+      upStreak = 0; factor = state === "横盘" ? p.flat : p.down;
+    }
+    states.push(state); factors.push(factor); stateDist[state]++;
+    if (cyc[i] !== cur) { cur = cyc[i]; startPx = px; peak = 0; takeLv = 0; }
+    let exited = false;
+
+    if (units > 0 && avg > 0 && px <= avg * (1 - sl)) {
+      const amt = units * px, net = amt * (1 - TAX);
+      cash += net;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units,
+        note: "止损 · 低于买入均价" + cfg.stopLoss + "%", pnl: net - units * avg, ret: net / (units * avg) - 1 });
+      units = 0; avg = 0; peak = 0; takeLv = 0; exited = true;
+    }
+    if (units > 0 && avg > 0 && takeLv === 0 && px >= avg * 1.20) {
+      const u = Math.min(units, Math.max(0.5, units * 0.2));
+      const amt = u * px, net = amt * (1 - TAX);
+      cash += net; units -= u; takeLv = 1;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units: u,
+        note: "止盈 · 高于均价20%", pnl: net - u * avg, ret: net / (u * avg) - 1 });
+      if (units <= 0.5) { units = 0; avg = 0; peak = 0; takeLv = 0; }
+    }
+    if (units > 0 && peak > 0 && px <= peak * (1 - ch)) {
+      const amt = units * px, net = amt * (1 - TAX);
+      cash += net;
+      trades.push({ t: ts[i], i, type: "sell", px, amt, tax: amt * TAX, units,
+        note: "最高值回撤 · 自本轮高点回撤" + cfg.chand + "%", pnl: net - units * avg,
+        ret: net / (units * avg) - 1 });
+      units = 0; avg = 0; peak = 0; takeLv = 0; exited = true;
+    }
+    if (units > 0) peak = Math.max(peak, px);
+
+    if (!exited && cool === 0 && cash > 0) {
+      const sc = posScale(px, startPx) * cycleSeasonW(new Date(rows[i].d).getMonth() + 1) * factor;
+      let budget = base * sc;
+      if (CASH_FLOOR > 0) budget = Math.max(budget, cash * CASH_FLOOR * sc);
+      const unitCost = px * k;
+      const afford = cash / unitCost;
+      const u = Math.min(MAX_TONS, budget / unitCost, afford);
+      if (u >= 0.5) {
+        const amt = u * unitCost;
+        cash -= amt; units += u;
+        avg = (avg * (units - u) + unitCost * u) / units;
+        trades.push({ t: ts[i], i, type: "buy", px: unitCost, amt, units: u,
+          note: "行情·" + state + " 因子" + factor.toFixed(1) + " 建仓" });
+      }
+    }
+    if (cool > 0) cool -= 1;
+    const eq = cash + units * px;
+    equity.push(eq);
+    peakEq = Math.max(peakEq, eq);
+    dd.push(eq / peakEq - 1);
+    posArr.push(units > 0 ? 1 : 0);
+    costLine.push(units > 0 ? +avg.toFixed(2) : 0);
+  }
+
+  const years = Math.max(0.05, (ts[n - 1] - ts[0]) / (365.25 * 864e5));
+  const capAlloc = cfg.capital;
+  const total = equity[n - 1] / capAlloc - 1;
+  const ann = Math.pow(1 + total, 1 / years) - 1;
+  let mdd = 0; dd.forEach(v => { if (v < mdd) mdd = v; });
+  const rets = [];
+  for (let i = 1; i < n; i++) rets.push(equity[i] / equity[i - 1] - 1);
+  const mean = rets.reduce((a, b) => a + b, 0) / (rets.length || 1);
+  const sd = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length || 1)) || 1e-9;
+  const ppy = rets.length / years;
+  const sharpe = (mean / sd) * Math.sqrt(ppy);
+  const sells = trades.filter(t => t.type === "sell");
+  const wins = sells.filter(t => (t.pnl || 0) > 0).length;
+  const bench = prices[n - 1] / prices[0] - 1;
+  const exposure = posArr.reduce((a, b) => a + b, 0) / n;
+  const invested = trades.filter(t => t.type === "buy").reduce((a, b) => a + b.amt, 0);
+  const avgPos = equity.reduce((s, e, i) => s + (posArr[i] ? (e - cash) : 0) / Math.max(e, 1e-9), 0) / n;
+
+  return {
+    rows, prices, ts, equity, dd, trades, posArr, sig: null, cost: costLine, states, factors,
+    stats: {
+      total, ann, mdd, sharpe, pnl: equity[n - 1] - capAlloc,
+      buys: trades.filter(t => t.type === "buy").length,
+      sells: sells.length, wins,
+      winRate: sells.length ? wins / sells.length : null,
+      invested, util: invested / capAlloc, exposure, avgPos, bench,
+      excess: total - bench,
+      years, cycleMode: true, capital: capAlloc, open: units > 0,
+      avgCost: units > 0 ? avg : 0, exitReason: "—", stateDist, unitsEnd: units
+    }
+  };
+}
+
+function simulate(rows, key, cfg) {
+  if (cfg.strategy === "regime" && cfg.cycleMode) return engineRegime(rows, key, cfg);
+  if (cfg.strategy === "dca" && cfg.cycleMode) return engineCycle(rows, key, cfg);
+  const prices = rows.map(r => r[key]);
+  const ts = rows.map(r => toTs(r.d));
+  const n = prices.length;
+  if (!n) return null;
+  const k = 1 + cfg.buyCost / 100;
+  const chand = cfg.chand / 100;
+  const sl = cfg.stopLoss / 100;
+  const qty = Math.max(0.1, cfg.qty || 10);
+  const sig = ["ma", "mom", "brk"].includes(cfg.strategy) ? genPosition(prices, cfg) : null;
+  const every = Math.max(1, cfg.dcaEvery || 1);
+  const slots = Math.floor((n - 1) / every) + 1;
+  const totalTimes = cfg.strategy === "dca" ? (cfg.dcaTimes > 0 ? Math.min(cfg.dcaTimes, slots) : slots) : 1;
+
+  const cycArr = cfg.cycleMode
+    ? rows.map(r => { let idx = 0; CYCLE_START_DATES.forEach((d, j) => { if (r.d >= d) idx = j; }); return idx; })
+    : null;
+  let cash = cfg.capital;
+  let capBase = cfg.capital;
+  let cycId = -1, cycStartPx = 0, blockedUntil = -99;
+  let units = 0, invested = 0, avgCost = 0, peak = 0, dcaDone = 0, lastExit = "";
+  let takeLv = 0;
+  const takePct = 0.20;
+  const equity = [], dd = [], trades = [], posArr = [], costLine = [];
+  let peakEq = cfg.capital, peakR = 0;
+
+  const doBuy = (i, amt, note) => {
+    const px = prices[i] * k;
+    const u = amt / px;
+    if (!(u > 0)) return;
+    cash -= amt; units += u; invested += amt;
+    avgCost = units > 0 ? (avgCost * (units - u) + px * u) / units : px;
+    trades.push({ t: ts[i], i, type: "buy", px, amt, units: u, note });
+  };
+  const doSell = (i, note) => {
+    if (units <= 0) return;
+    const px = prices[i], amt = units * px;
+    const pnl = amt - units * avgCost;
+    cash += amt;
+    trades.push({ t: ts[i], i, type: "sell", px, amt, units, note, pnl, ret: amt / (units * avgCost) - 1 });
+    units = 0; avgCost = 0; peak = 0; lastExit = note;
+  };
+
+  const sm = seasonMul(cfg, rows);
+  const need = i => qty * (sm ? sm[i] : 1) * prices[i] * k;
+
+  for (let i = 0; i < n; i++) {
+    if (cycArr && cycArr[i] !== cycId) {
+      cycId = cycArr[i]; cycStartPx = prices[i]; peak = 0; takeLv = 0;
+    }
+    let exited = false;
+    // 1) 出场：先看止损（相对买入均价），再看最高值回撤（相对持仓高点）
+    if (units > 0 && avgCost > 0 && prices[i] <= avgCost * (1 - sl)) {
+      doSell(i, "止损 · 低于买入均价" + cfg.stopLoss + "%");
+      exited = true;
+      if (cfg.cycleMode) blockedUntil = i;
+    }
+    if (units > 0 && avgCost > 0 && takeLv === 0 && prices[i] >= avgCost * (1 + takePct)) {
+      const u = Math.min(units, Math.max(0.5, units * 0.2));
+      const amt = u * prices[i];
+      cash += amt; units -= u; takeLv = 1;
+      trades.push({ t: ts[i], i, type: "sell", px: prices[i], amt, units: u,
+        note: "止盈 · 高于均价" + Math.round(takePct * 100) + "%",
+        pnl: u * (prices[i] - avgCost), ret: prices[i] / avgCost - 1 });
+      if (units <= 0.5) { units = 0; avgCost = 0; peak = 0; takeLv = 0; }
+    }
+    if (units > 0 && peak > 0 && prices[i] <= peak * (1 - chand)) {
+      doSell(i, "最高值回撤出场 · 自高点回撤" + cfg.chand + "%");
+      exited = true;
+      if (cfg.cycleMode) blockedUntil = i;
+    }
+    // 2) 建仓：单账户预算制，出场当期停投、下一期恢复
+    if (cash > 0 && !exited && (i % every === 0) && !(cfg.cycleMode && i < blockedUntil)) {
+      if (cfg.strategy === "dca") {
+        if (i % every === 0 && (cfg.cycleMode || dcaDone < totalTimes)) {
+          const px = prices[i] * k;
+          const sc = cfg.cycleMode ? posScale(prices[i], cycStartPx) : 1.0;
+          const sMul = sm ? sm[i] : 1;
+          let budget = (cfg.qty && cfg.qty > 0 ? cfg.qty : BASE_BUDGET) * sc * sMul;
+          budget = Math.max(budget, cash * CASH_FLOOR * sc);
+          let tons = Math.min(budget / px, MAX_TONS, cash / px);
+          if (tons >= 0.5) {
+            const amt = tons * px;
+            const note = cfg.cycleMode
+              ? "周期" + (cycId + 1) + " 第 " + (dcaDone + 1) + " 次建仓"
+              : "定投 " + (dcaDone + 1) + (totalTimes > slots - 1 ? "" : "/" + totalTimes) + " 期";
+            doBuy(i, amt, note);
+            dcaDone++;
+          }
+        }
+      } else if (cfg.strategy === "hold") {
+        if (i === 0) doBuy(i, Math.min(cash, need(i)), "建仓 " + qty + " 吨");
+      } else if (sig[i] === 1 && units === 0) {
+        doBuy(i, Math.min(cash, need(i)), "信号买入 " + qty + " 吨");
+      } else if (sig[i] === 0 && units > 0) {
+        doSell(i, "信号卖出");
+      }
+    }
+    if (units > 0) peak = Math.max(peak, prices[i]);
+
+    const eq = cash + units * prices[i];
+    equity.push(eq);
+    peakEq = Math.max(peakEq, eq);
+    const base = cfg.capital;
+    const rEq = eq / base;
+    peakR = Math.max(peakR, rEq);
+    dd.push(rEq / Math.max(peakR, 1e-9) - 1);
+    posArr.push(units > 0 ? 1 : 0);
+    costLine.push(units > 0 ? +avgCost.toFixed(2) : 0);
+  }
+
+  const years = Math.max(0.05, (ts[n - 1] - ts[0]) / (365.25 * 864e5));
+  const capAlloc = cfg.capital;
+  const total = equity[n - 1] / capAlloc - 1;
+  const ann = Math.pow(1 + total, 1 / years) - 1;
+  let mdd = 0;
+  dd.forEach(v => { if (v < mdd) mdd = v; });
+  const rets = [];
+  for (let i = 1; i < n; i++) rets.push(equity[i] / equity[i - 1] - 1);
+  const mean = rets.reduce((a, b) => a + b, 0) / (rets.length || 1);
+  const sd = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length || 1)) || 1e-9;
+  const ppy = rets.length / years;
+  const sharpe = (mean / sd) * Math.sqrt(ppy);
+  const sells = trades.filter(t => t.type === "sell");
+  const wins = sells.filter(t => (t.pnl || 0) > 0).length;
+  const bench = prices[n - 1] / prices[0] - 1;
+  const exposure = posArr.reduce((a, b) => a + b, 0) / n;
+
+  return {
+    rows, prices, ts, equity, dd, trades, posArr, sig, cost: costLine,
+    stats: {
+      total, ann, mdd, sharpe, pnl: equity[n - 1] - capAlloc,
+      buys: trades.filter(t => t.type === "buy").length,
+      sells: sells.length, wins,
+      winRate: sells.length ? wins / sells.length : null,
+      invested, util: invested / capAlloc,
+      exposure, bench, excess: total - bench, years, capital: capAlloc, cycleMode: !!cfg.cycleMode,
+      open: units > 0, units, avgCost, exitReason: units > 0 ? "持仓中" : (lastExit || "调仓结束")
+    }
+  };
+}
+
+/* 所需资金（万元）：按实际买入价累加，数量 × 价格 ×(1+成本) */
+function planCapital(cfg, rows, key) {
+  const p = rows.map(r => r[key]);
+  const k = 1 + cfg.buyCost / 100;
+  if (cfg.strategy === "dca") {
+    const every = Math.max(1, cfg.dcaEvery || 1);
+    const slots = Math.floor((p.length - 1) / every) + 1;
+    const times = cfg.dcaTimes > 0 ? Math.min(cfg.dcaTimes, slots) : slots;
+    const sm = seasonMul(cfg, rows);
+    let sum = 0, c = 0;
+    for (let i = 0; i < p.length && c < times; i += every) { sum += cfg.qty * (sm ? sm[i] : 1) * p[i] * k; c++; }
+    return sum;
+  }
+  return cfg.qty * p[0] * k;
+}
+
+function runAll(cfg, rows) {
+  const out = {};
+  const data = rows || state.rows;
+  const cDca = Object.assign({}, cfg, { strategy: "dca" });
+  out.dca = engineCycle(data, state.key, cDca);
+  out.orig = engineRegime(data, state.key, Object.assign({}, cfg, { strategy: "orig" }), REGIME_PARAMS.orig);
+  out.regime = engineRegime(data, state.key, Object.assign({}, cfg, { strategy: "regime" }), REGIME_PARAMS.opt);
+  return out;
+}
+
+/* ===== 周期分析 ===== */
+function zigzag(vals, thr) {
+  const n = vals.length;
+  if (n < 3) return [{ i: 0, v: vals[0], t: "start" }];
+  let dir = 0, ext = vals[0], extI = 0;
+  const piv = [{ i: 0, v: vals[0], t: "start" }];
+  for (let i = 1; i < n; i++) {
+    if (dir === 0) {
+      if (vals[i] > ext * (1 + thr)) { dir = 1; ext = vals[i]; extI = i; }
+      else if (vals[i] < ext * (1 - thr)) { dir = -1; ext = vals[i]; extI = i; }
+    } else if (dir === 1) {
+      if (vals[i] >= ext) { ext = vals[i]; extI = i; }
+      else if (vals[i] <= ext * (1 - thr)) { piv.push({ i: extI, v: ext, t: "peak" }); dir = -1; ext = vals[i]; extI = i; }
+    } else {
+      if (vals[i] <= ext) { ext = vals[i]; extI = i; }
+      else if (vals[i] >= ext * (1 + thr)) { piv.push({ i: extI, v: ext, t: "trough" }); dir = 1; ext = vals[i]; extI = i; }
+    }
+  }
+  if (extI > piv[piv.length - 1].i) piv.push({ i: extI, v: ext, t: dir === 1 ? "peak" : "trough" });
+  return piv;
+}
+
+function analyzeCycle() {
+  const thr = 0.12;
+  const series = YEARLY;
+  const vals = series.map(s => s.p);
+  const chg = series.map((s, i) => (i ? s.p / series[i - 1].p - 1 : null));
+  const piv = zigzag(vals, thr);
+  const segs = [];
+  for (let i = 1; i < piv.length; i++) {
+    const a = piv[i - 1], b = piv[i];
+    const yrs = series[b.i].y - series[a.i].y || 1;
+    segs.push({ from: series[a.i].y, to: series[b.i].y, a: a.v, b: b.v, dir: b.v >= a.v ? 1 : -1, chg: b.v / a.v - 1, yrs, cagr: Math.pow(b.v / a.v, 1 / yrs) - 1 });
+  }
+  const ups = segs.filter(s => s.dir === 1), downs = segs.filter(s => s.dir === -1);
+  const avgUp = ups.length ? ups.reduce((s, x) => s + x.yrs, 0) / ups.length : 0;
+  const avgDown = downs.length ? downs.reduce((s, x) => s + x.yrs, 0) / downs.length : 0;
+  const upYears = chg.filter(v => v != null && v > 0).length;
+  const downYears = chg.filter(v => v != null && v < 0).length;
+  const chgVals = chg.filter(v => v != null);
+  const meanChg = chgVals.reduce((a, b) => a + b, 0) / chgVals.length;
+  const vol = Math.sqrt(chgVals.reduce((a, b) => a + (b - meanChg) ** 2, 0) / chgVals.length);
+  let up = 0, down = 0, maxSame = 0, same = 0;
+  chgVals.forEach(v => { if (v > 0) { up++; same = same > 0 ? same + 1 : 1; } else { down++; same = same < 0 ? same - 1 : -1; } maxSame = Math.max(maxSame, Math.abs(same)); });
+  const last = piv[piv.length - 1];
+  return { series, vals, piv, segs, avgUp, avgDown, upYears, downYears, vol, maxSame, last, thr };
+}
+
+/* ===== 存储 ===== */
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state.rows)); } catch (e) {}
+}
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr) && arr.length) state.rows = arr
+      .map(r => ({ d: r.d, b: +r.b, w: +r.w, a: +r.a, src: r.src || "本地" }))
+      .sort((a, b) => toTs(a.d) - toTs(b.d));
+  } catch (e) {}
+}
+function normalizeRows(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    if (!r.d) return;
+    const t = toTs(r.d);
+    if (!isFinite(t)) return;
+    map.set(t, { d: r.d, b: +r.b, w: +r.w, a: +r.a, src: r.src || "本地" });
+  });
+  return [...map.entries()].sort((a, b) => a[0] - b[0]).map(e => e[1]);
+}
+function parseCSV(text) {
+  const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim());
+  if (!lines.length) return [];
+  const head = lines[0].split(",").map(s => s.trim());
+  const idx = k => head.findIndex(h => h.includes(k));
+  const iD = idx("日期") >= 0 ? idx("日期") : 0;
+  const iB = idx("黑钨"), iW = idx("白钨"), iA = idx("APT");
+  return normalizeRows(lines.slice(1).map(l => {
+    const c = l.split(",");
+    return { d: (c[iD] || "").trim(), b: parseFloat(c[iB]), w: iW >= 0 ? parseFloat(c[iW]) : parseFloat(c[iB]), a: iA >= 0 ? parseFloat(c[iA]) : NaN, src: "CSV" };
+  }).filter(r => r.d && isFinite(r.b)));
+}
+function exportCSV(rows, name) {
+  const bom = "\uFEFF";
+  const body = "日期,黑钨55%,白钨55%,APT\n" + rows.map(r => [r.d, r.b, r.w, r.a].join(",")).join("\n");
+  const blob = new Blob([bom + body], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+/* ===== ECharts 加载 ===== */
+const CDN = [
+  "https://fastly.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"
+];
+function loadECharts(i) {
+  i = i || 0;
+  return new Promise(res => {
+    if (window.echarts) return res(true);
+    if (i >= CDN.length) return res(false);
+    const s = document.createElement("script");
+    s.src = CDN[i];
+    s.onload = () => res(!!window.echarts);
+    s.onerror = () => res(loadECharts(i + 1));
+    document.head.appendChild(s);
+  });
+}
+
+const CH = {};
+function getChart(id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  if (!window.echarts) {
+    el.innerHTML = '<div class="fallback">图表库未加载，请联网后刷新页面。</div>';
+    return null;
+  }
+  if (!CH[id]) CH[id] = echarts.init(el, null, { renderer: "canvas" });
+  return CH[id];
+}
+window.addEventListener("resize", () => Object.keys(CH).forEach(k => CH[k] && CH[k].resize()));
+
+const AX = {
+  axisLine: { lineStyle: { color: "#d8d3c8" } },
+  axisTick: { show: false },
+  axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif" },
+  splitLine: { lineStyle: { color: "#ece8df" } }
+};
+const GRID = { left: 54, right: 24, top: 30, bottom: 38 };
+const TIP = {
+  trigger: "axis",
+  confine: true,
+  backgroundColor: "rgba(255,255,255,.98)",
+  borderColor: "#d8d3c8",
+  textStyle: { color: "#1b1f24", fontSize: 12, fontFamily: "FangSong, 仿宋, serif" },
+  extraCssText: "border-radius:9px;box-shadow:0 6px 18px rgba(27,31,36,.12)",
+  axisPointer: { type: "line", lineStyle: { color: "#c9c3b6" } }
+};
+const shortDate = d => d.slice(2, 7).replace("-", "/");
+const fmtX = d => (state.mode === "year" ? d.slice(0, 4) : shortDate(d));
+
+/* ===== KPI ===== */
+function renderKPIs() {
+  const rows = (state.active && state.active.length) ? state.active : state.rows;
+  const n = rows.length;
+  if (!n) return;
+  const p0 = rows[0].b, p1 = rows[n - 1].b;
+  const chg1 = rows[n - 2] ? (p1 / rows[n - 2].b - 1) : 0;
+  const hi = Math.max(...rows.map(r => r.b)), lo = Math.min(...rows.map(r => r.b));
+  const ivs = [];
+  for (let i = 1; i < n; i++) ivs.push(Math.log(rows[i].b / rows[i - 1].b));
+  const yrs = Math.max(0.2, (toTs(rows[n - 1].d) - toTs(rows[0].d)) / (365.25 * 864e5));
+  const sd = Math.sqrt(ivs.reduce((a, b) => a + b * b, 0) / ivs.length);
+  const vol = sd * Math.sqrt((n - 1) / yrs);
+  const cyc = analyzeCycle();
+  const upLen = cyc.last.i - cyc.piv[cyc.piv.length - 2].i;
+
+  document.getElementById("kpis").innerHTML = [
+    { k: state.mode === "year" ? "65% 钨精矿年均价" : "黑钨 55% 最新长单", v: p1.toFixed(2), u: "万元/吨", s: "较上期 " + pct(chg1), cls: bias(chg1) },
+    { k: "区间累计", v: pct(p1 / p0 - 1), u: "", s: state.mode === "year" ? rows[0].y + " → " + rows[n - 1].y : rows[0].d + " → " + rows[n - 1].d, cls: bias(p1 / p0 - 1) },
+    { k: "区间最高 / 最低", v: hi.toFixed(2) + " / " + lo.toFixed(2), u: "万元/吨", s: "振幅 " + ((hi / lo - 1) * 100).toFixed(0) + "%", cls: "" },
+    { k: "年化波动", v: (vol * 100).toFixed(1) + "%", u: "", s: n + " 期样本 · " + yrs.toFixed(1) + " 年", cls: "" },
+    { k: "周期位置", v: cyc.last.v.toFixed(2), u: "万元/吨", s: "上行第 " + upLen + " 年（" + cyc.series[cyc.piv[cyc.piv.length - 2].i].y + " 谷底起）", cls: "pos" }
+  ].map(c => `<div class="kpi"><div class="k"><span>${c.k}</span></div><div class="v num ${c.cls}">${c.v}<small>${c.u || ""}</small></div><div class="s">${c.s}</div></div>`).join("");
+}
+
+/* ===== 主图 ===== */
+function renderMain() {
+  const ch = getChart("chartMain");
+  if (!ch) return;
+  const r = state.result;
+  if (!r) return;
+  const dates = r.rows.map(x => x.d);
+  const seriesName = state.mode === "year" ? "65% 钨精矿年均价" : SYMBOL_META[state.key].name;
+  const chand = (state.cfg.chand / 100);
+  const peakLine = [], exitLine = [];
+  let pk = 0;
+  for (let i = 0; i < r.prices.length; i++) {
+    if (r.posArr[i]) { pk = Math.max(pk, r.prices[i]); peakLine.push(+pk.toFixed(2)); exitLine.push(+(pk * (1 - chand)).toFixed(2)); }
+    else { pk = 0; peakLine.push(null); exitLine.push(null); }
+  }
+  const kb = 1 + state.cfg.buyCost / 100;
+  const buys = r.trades.filter(t => t.type === "buy").map(t => ({ t: t.t, px: +t.px.toFixed(2), mkt: +(t.px / kb).toFixed(2), note: t.note }));
+  const sells = r.trades.filter(t => t.type === "sell").map(t => ({ t: t.t, px: +t.px.toFixed(2), note: t.note, ret: t.ret }));
+  const tsToDate = ts => { const d = new Date(ts); const z = v => String(v).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); };
+
+  // 行情状态背景（连续段合并）
+  let regimeArea;
+  const rg = state.results.regime;
+  if (rg && rg.states && rg.rows) {
+    const seg = []; let i = 0;
+    while (i < rg.states.length) {
+      let j = i;
+      while (j + 1 < rg.states.length && rg.states[j + 1] === rg.states[i]) j++;
+      seg.push([rg.rows[i].d, rg.rows[j].d, rg.states[i]]);
+      i = j + 1;
+    }
+    regimeArea = {
+      silent: true, itemStyle: {},
+      data: seg.map(s => [{ xAxis: s[0], itemStyle: { color: REGIME_COLOR[s[2]] } }, { xAxis: s[1] }])
+    };
+  }
+
+  ch.setOption({
+    grid: { left: 58, right: 26, top: 30, bottom: 58 },
+    tooltip: Object.assign({}, TIP, {
+      formatter: p => {
+        if (!p.length) return "";
+        const i = p[0].dataIndex;
+        const v = r.prices[i];
+        const pv = peakLine[i];
+        const cst = r.cost ? r.cost[i] : 0;
+        let s = `<div style="font-family:FangSong,仿宋,serif;font-size:12px">${dates[i]}<br/>${seriesName}　<b style="color:#ad6d1c">${v.toFixed(2)}</b>`;
+        if (cst) s += `<br/>持仓成本价 <b style="color:#1b1f24">${cst.toFixed(2)}</b>　浮动 <b style="color:${v >= cst ? "#bf3a2b" : "#157a63"}">${((v / cst - 1) * 100).toFixed(2)}%</b>`;
+        else s += `<br/>空仓`;
+        if (pv) s += `<br/>持仓峰值 ${pv.toFixed(2)}　回撤 ${((v / pv - 1) * 100).toFixed(2)}%`;
+        s += `</div>`;
+        return s;
+      }
+    }),
+    xAxis: Object.assign({}, AX, { type: "category", data: dates, boundaryGap: false, axisLabel: Object.assign({}, AX.axisLabel, { formatter: fmtX, interval: "auto" }) }),
+    yAxis: Object.assign({}, AX, { type: "value", scale: true, name: "万元/吨", nameTextStyle: { color: "#6d777f", fontSize: 11, align: "left" }, axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif", formatter: v => v.toFixed(0) } }),
+    dataZoom: [{ type: "inside", start: 0, end: 100 }],
+    series: [
+      {
+        name: "价格", type: "line", data: r.prices, symbol: "circle", symbolSize: 5, showSymbol: true,
+        lineStyle: { width: 1.8, color: SYMBOL_META[state.key].color },
+        itemStyle: { color: SYMBOL_META[state.key].color },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "rgba(173,109,28,.16)" }, { offset: 1, color: "rgba(173,109,28,0)" }]) },
+        emphasis: { focus: "series" },
+        markLine: (state.cfg && state.cfg.cycleMode) ? {
+          silent: true, symbol: "none",
+          lineStyle: { color: "rgba(90,100,110,.45)", width: 1, type: "dashed" },
+          label: { show: true, position: "insideEndTop", fontSize: 10, color: "#6b747d",
+            formatter: p => "第" + p.name + "轮" },
+          data: CYCLE_START_DATES.slice(1).map((d, j) => {
+            const row = r.rows.find(x => x.d >= d);
+            return { xAxis: row ? row.d : d, name: String(j + 2) };
+          })
+        } : undefined,
+        markArea: regimeArea
+      },
+      { name: "持仓峰值", type: "line", data: peakLine, symbol: "none", lineStyle: { width: 1, type: "dashed", color: "rgba(173,109,28,.6)" }, connectNulls: false, tooltip: { show: false } },
+      { name: "最高值回撤线", type: "line", data: exitLine, symbol: "none", lineStyle: { width: 1, type: "dashed", color: "rgba(191,58,43,.5)" }, connectNulls: false, tooltip: { show: false } },
+      {
+        name: "买入", type: "scatter", data: buys.map(b => ({ value: [tsToDate(b.t), b.px], note: b.note, mkt: b.mkt, px: b.px })),
+        symbol: "triangle", symbolSize: 6, itemStyle: { color: "#bf3a2b", opacity: .55 }, z: 12,
+        tooltip: {
+          formatter: p => `<b>买入</b>　${p.value[0]}<br/>买入成本价 <b style="color:#bf3a2b">${p.data.px.toFixed(2)}</b> 万元/吨<br/>市价 ${p.data.mkt.toFixed(2)}（含 ${state.cfg.buyCost}% 成本）<br/><span style="color:#818a94">${p.data.note}</span>`
+        }
+      },
+      {
+        name: "卖出", type: "scatter", data: sells.map(s => ({ value: [tsToDate(s.t), s.px], note: s.note, ret: s.ret })),
+        symbol: "triangle", symbolRotate: 180, symbolSize: 11, itemStyle: { color: "#157a63" }, z: 12,
+        tooltip: {
+          formatter: p => `<b>卖出</b>　${p.value[0]}<br/>成交价 <b style="color:#157a63">${p.value[1].toFixed(2)}</b> 万元/吨${p.data.ret != null ? "<br/>本笔收益 " + pct(p.data.ret) : ""}<br/><span style="color:#818a94">${p.data.note}</span>`
+        }
+      }
+    ]
+  }, true);
+  document.getElementById("mainChartTitle").textContent = (state.mode === "year" ? "65% 钨精矿年均价" : SYMBOL_META[state.key].name) + " · 价格与信号";
+  document.getElementById("mainChartSub").textContent = r.rows.length + " 期 · 止损 " + state.cfg.stopLoss + "% · 最高值回撤 " + state.cfg.chand + "%";
+}
+
+/* ===== 收益率曲线（多策略） ===== */
+function renderEquity() {
+  const ch = getChart("chartEquity");
+  if (!ch) return;
+  const dates = state.active.map(r => r.d);
+  const names = { dca: "原策略·周期定投", orig: "行情策略·恒定因子", regime: "优化方案·上涨递减" };
+  const colors = { dca: "#1A2B4A", orig: "#C8861A", regime: "#157A63" };
+  const cycleOn = !!(state.cfg && state.cfg.cycleMode);
+  const series = Object.keys(names).map(k => {
+    const r = state.results[k];
+    if (!r) return null;
+    return {
+      name: names[k], type: "line", symbol: "none", smooth: false,
+      data: r.equity.map(v => +(cycleOn ? v / 10000 : v / r.stats.capital).toFixed(4)),
+      lineStyle: { width: k === "regime" ? 2.2 : 1.8, color: colors[k] },
+      itemStyle: { color: colors[k] },
+      emphasis: { focus: "series" },
+      z: k === "regime" ? 10 : 8
+    };
+  }).filter(Boolean);
+  const base = state.results.dca;
+  if (cycleOn) {
+    series.push({
+      name: "初始资金", type: "line", symbol: "none",
+      data: base.rows.map(() => +(state.cfg.capital / 10000).toFixed(2)),
+      lineStyle: { width: 1, type: "dashed", color: "#5b6670" }, itemStyle: { color: "#5b6670" }, z: 1
+    });
+  } else {
+    series.push({
+      name: "价格基准", type: "line", symbol: "none",
+      data: base.prices.map(v => +(v / base.prices[0]).toFixed(4)),
+      lineStyle: { width: 1, type: "dashed", color: "#9aa3ab" }, itemStyle: { color: "#9aa3ab" }, z: 1
+    });
+  }
+
+  ch.setOption({
+    grid: { left: 48, right: 24, top: 44, bottom: 34 },
+    tooltip: Object.assign({}, TIP, { valueFormatter: v => cycleOn ? v.toFixed(2) + " 亿元" : ((v - 1) * 100).toFixed(1) + "%" }),
+    legend: {
+      show: true, top: 2, left: 0, type: "scroll", icon: "roundRect",
+      itemWidth: 14, itemHeight: 8, itemGap: 14,
+      textStyle: { color: "#57606a", fontSize: 11 },
+      selected: Object.fromEntries([cycleOn ? "初始资金" : "价格基准", names.dca, names.orig, names.regime].map(n => [n, !state.legendHidden[n]]))
+    },
+    xAxis: Object.assign({}, AX, { type: "category", data: dates, boundaryGap: false, axisLabel: Object.assign({}, AX.axisLabel, { formatter: fmtX }) }),
+    yAxis: Object.assign({}, AX, { type: cycleOn ? "value" : "log", logBase: 2, min: cycleOn ? undefined : 0.9, max: cycleOn ? undefined : 20, name: cycleOn ? "亿元" : "", axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif", formatter: cycleOn ? (v => v.toFixed(0)) : (v => v >= 1 ? v.toFixed(0) + "x" : v.toFixed(1) + "x") } }),
+    series: series
+  }, true);
+  ch.off("legendselectchanged");
+  ch.on("legendselectchanged", e => { state.legendHidden[e.name] = !e.selected; });
+}
+
+/* ===== 回撤 ===== */
+function renderDD() {
+  const ch = getChart("chartDD");
+  if (!ch) return;
+  const r = state.result;
+  const dates = r.rows.map(x => x.d);
+  const ddNames = { dca: "原策略回撤", orig: "恒定因子回撤", regime: "优化方案回撤" };
+  const ddColors = { dca: "#1A2B4A", orig: "#C8861A", regime: "#157A63" };
+  const ddSeries = Object.keys(ddNames).map(k => {
+    const rr = state.results[k];
+    if (!rr) return null;
+    return {
+      name: ddNames[k], type: "line", symbol: "none",
+      data: rr.dd.map(v => +(v * 100).toFixed(2)),
+      lineStyle: { width: 1.4, color: ddColors[k] },
+      itemStyle: { color: ddColors[k] },
+      areaStyle: k === "regime" ? { color: "rgba(21,122,99,.14)" } : undefined
+    };
+  }).filter(Boolean);
+  ch.setOption({
+    grid: { left: 48, right: 20, top: 18, bottom: 30 },
+    tooltip: Object.assign({}, TIP, { valueFormatter: v => v.toFixed(2) + "%" }),
+    legend: { show: true, top: 0, left: 0, icon: "roundRect", itemWidth: 14, itemHeight: 8, itemGap: 14, textStyle: { color: "#57606a", fontSize: 11 } },
+    xAxis: Object.assign({}, AX, { type: "category", data: dates, boundaryGap: false, axisLabel: Object.assign({}, AX.axisLabel, { formatter: fmtX }) }),
+    yAxis: Object.assign({}, AX, { type: "value", max: 0, axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif", formatter: v => v + "%" } }),
+    series: ddSeries
+  }, true);
+  const so = state.results.orig ? state.results.orig.stats : null;
+  const sg = state.results.regime ? state.results.regime.stats : r.stats;
+  document.getElementById("ddSub").textContent = "原策略最深 " + (state.results.dca.stats.mdd * 100).toFixed(2) + "% · 恒定因子 " + (so ? (so.mdd * 100).toFixed(2) + "%" : "—") + " · 优化方案 " + (sg.mdd * 100).toFixed(2) + "%";
+}
+
+/* ===== 绩效指标 ===== */
+function renderMetrics() {
+  const s = state.result.stats;
+  const cells = [
+    { k: "累计收益", v: pct(s.total), n: "盈亏 " + Math.round(s.pnl).toLocaleString("zh-CN") + " 万元", cls: bias(s.total) },
+    { k: "年化收益", v: pct(s.ann), n: "样本 " + s.years.toFixed(1) + " 年", cls: bias(s.ann) },
+    { k: "最大回撤", v: (s.mdd * 100).toFixed(2) + "%", n: s.cycleMode ? "相对初始资金最深水下" : "按每期权益", cls: "neg" },
+    { k: "夏普", v: s.sharpe.toFixed(2), n: "无风险利率按 0", cls: "" },
+    { k: "相对基准", v: pct(s.excess), n: "基准 " + pct(s.bench), cls: bias(s.excess) },
+    { k: "买入 / 卖出", v: s.buys + " / " + s.sells, n: "胜率 " + (s.winRate == null ? "—" : (s.winRate * 100).toFixed(0) + "%"), cls: "" },
+    { k: "已投入 / 资金", v: (s.util * 100).toFixed(0) + "%", n: s.cycleMode ? "占初始资金 " + (s.capital / 10000).toFixed(1) + " 亿元" : "闲置资金不计息", cls: "" },
+    { k: "持仓状态", v: s.open ? "持仓中" : "已清仓", n: s.open ? "成本 " + s.avgCost.toFixed(2) : s.exitReason, cls: "" }
+  ];
+  document.getElementById("metrics").innerHTML = cells.map(c => `<div class="metric"><div class="k">${c.k}</div><div class="v num ${c.cls}">${c.v}</div><div class="n">${c.n}</div></div>`).join("");
+
+  const nm = s.cycleMode ? "中周期定投" : "定投";
+  const nb = document.getElementById("noteBuys");
+  if (nb) nb.textContent = s.buys;
+  const v = document.getElementById("verdict");
+  const cmp = s.bench;
+  const better = s.total > cmp;
+  v.innerHTML = `<span class="tag">READ</span><span><strong>${nm}</strong> 在 ${state.active.length} 期样本上取得 <strong class="num ${bias(s.total)}">${pct(s.total)}</strong> 累计收益，最大回撤 <strong class="num">${(s.mdd * 100).toFixed(1)}%</strong>；` +
+    `同期价格基准（首末价，不含成本）为 <strong class="num ${bias(cmp)}">${pct(cmp)}</strong>，${better ? "本策略跑赢" : "本策略跑输"} ${Math.abs((s.total - cmp) * 100).toFixed(1)} 个百分点。` +
+    `<span class="mut">${s.exitReason}</span></span>`;
+}
+
+/* ===== 行情策略对比面板 ===== */
+function renderRegimePanel() {
+  const box = $("regimePanel");
+  if (!box) return;
+  const d = state.results.dca, o = state.results.orig, g = state.results.regime;
+  if (!d || !o || !g) return;
+  const sd = d.stats, so = o.stats, sg = g.stats;
+  const fmtEnd = s => s.unitsEnd ? s.unitsEnd.toFixed(1) + " 吨" : "—";
+  const rows = [
+    ["累计税后收益", pct(sd.total), pct(so.total), pct(sg.total)],
+    ["年化收益", pct(sd.ann), pct(so.ann), pct(sg.ann)],
+    ["最大回撤", (sd.mdd * 100).toFixed(2) + "%", (so.mdd * 100).toFixed(2) + "%", (sg.mdd * 100).toFixed(2) + "%"],
+    ["夏普比率", sd.sharpe.toFixed(2), so.sharpe.toFixed(2), sg.sharpe.toFixed(2)],
+    ["累计投入 / 资金", (sd.util * 100).toFixed(0) + "%", (so.util * 100).toFixed(0) + "%", (sg.util * 100).toFixed(0) + "%"],
+    ["期末持仓 / 成本", fmtEnd(sd), fmtEnd(so), fmtEnd(sg)],
+    ["建仓 / 卖出", sd.buys + " / " + sd.sells, so.buys + " / " + so.sells, sg.buys + " / " + sg.sells]
+  ];
+  const dist = sg.stateDist || {};
+  const totalN = g.states.length || 1;
+  const distTxt = ["上涨", "横盘", "下跌"].map(k => {
+    const c = dist[k] || 0;
+    return `<span style="color:${k === "上涨" ? "#ad6d1c" : k === "下跌" ? "#3E6B8E" : "#6b747d"}">${k} ${(c / totalN * 100).toFixed(0)}%</span>`;
+  }).join(" · ");
+  const lastState = g.states[g.states.length - 1] || "横盘";
+  const lastFactor = g.factors ? g.factors[g.factors.length - 1] : null;
+  box.innerHTML =
+    `<div class="panel-h"><h3>行情策略三方案对比</h3><span class="sub">同一口径：5 亿元、不追加、卖出计征 5% 税费</span></div>
+     <div style="padding:12px 14px">
+      <div class="chartnote" style="padding:0 0 10px">优化方案在行情判别基础上对上涨段采用前重后轻递减定投：<b>上涨初始 1.8</b>、每半月按 0.97 递减至下限 0.6，<b>横盘 0.6</b>、<b>下跌 0.15</b>；恒定因子方案为上涨 1.0、横盘 0.5、下跌 0.1；止损 8%、高点回撤 12%、均价 20% 减仓等出场规则不变。样本状态分布：${distTxt}；最近一期判别为 <b>${lastState}</b>，优化方案当期仓位因子 ${lastFactor == null ? "—" : lastFactor.toFixed(2)}。</div>
+      <div class="tbl-wrap" style="max-height:none">
+        <table class="doc-tbl">
+          <colgroup><col style="width:26%"><col style="width:24.6%"><col style="width:24.7%"><col style="width:24.7%"></colgroup>
+          <thead><tr><th>指标</th><th>原策略 · 周期定投</th><th>行情策略 · 恒定因子</th><th>优化方案 · 上涨递减</th></tr></thead>
+          <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+     </div>`;
+}
+
+/* ===== 年度均价图 ===== */
+function renderYear() {
+  const ch = getChart("chartYear");
+  if (!ch) return;
+  const c = analyzeCycle();
+  const labels = c.series.map((s, i) => i ? (s.p >= c.series[i - 1].p ? "+" : "") + ((s.p / c.series[i - 1].p - 1) * 100).toFixed(1) + "%" : "");
+  const avg = c.vals.reduce((a, b) => a + b, 0) / c.vals.length;
+  const narrow = window.innerWidth < 720;
+  ch.setOption({
+    grid: { left: 50, right: 16, top: 36, bottom: 34 },
+    tooltip: {
+      trigger: "item",
+      backgroundColor: "rgba(255,255,255,.98)", borderColor: "#d8d3c8",
+      textStyle: { color: "#1b1f24", fontSize: 12 },
+      formatter: p => {
+        const s = c.series[p.dataIndex];
+        return `${s.y} 年　<b style="color:#ad6d1c">${s.p.toFixed(2)}</b> 万元/吨<br/>同比 ${labels[p.dataIndex] || "—"}<br/><span style="color:#6b747d">${s.src}</span>`;
+      }
+    },
+    xAxis: Object.assign({}, AX, { type: "category", data: c.series.map(s => s.y), axisLabel: { color: "#6b747d", fontSize: narrow ? 10 : 10.5, fontFamily: "FangSong, 仿宋, serif", interval: narrow ? 2 : 0 } }),
+    yAxis: Object.assign({}, AX, { type: "value", name: "万元/吨", nameTextStyle: { color: "#6d777f", fontSize: 11 }, axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif" } }),
+    series: [{
+      type: "bar", barWidth: "58%",
+      data: c.series.map(s => ({
+        value: s.p,
+        itemStyle: { color: s.est ? "rgba(173,109,28,.34)" : "#ad6d1c", borderColor: s.est ? "rgba(173,109,28,.7)" : "transparent", borderWidth: s.est ? 1 : 0 }
+      })),
+      label: {
+        show: !narrow, position: "top", distance: 4,
+        formatter: p => c.series[p.dataIndex].p.toFixed(1) + "\n" + (labels[p.dataIndex] || ""),
+        color: "#6b747d", fontSize: 9, lineHeight: 11, fontFamily: "FangSong, 仿宋, serif"
+      },
+      markLine: {
+        silent: true, symbol: "none",
+        lineStyle: { color: "rgba(173,109,28,.45)", type: "dashed", width: 1 },
+        label: { color: "#818a94", fontSize: 10, formatter: "均值 " + avg.toFixed(2) },
+        data: [{ yAxis: avg }]
+      }
+    }]
+  }, true);
+}
+
+/* ===== 周期时间轴 ===== */
+const PIVOT_NOTE = {
+  2002: "钨价长期低迷的起点，年均价 2 万元出头",
+  2006: "第一轮暴涨见顶，四年涨逾四倍",
+  2009: "金融危机砸出的周期性底部",
+  2011: "上一轮历史高位，1—8 月累计 13.58 万元/吨",
+  2016: "五年下行到底，环保与需求双弱",
+  2018: "环保督察与收储扰动带来的反弹",
+  2020: "疫情冲击需求，价格二次探底",
+  2026: "出口管制叠加供给收缩，创历史新高"
+};
+function renderTimeline() {
+  const c = analyzeCycle();
+  const box = document.getElementById("tlBox");
+  box.innerHTML = c.piv.map((p, j) => {
+    const s = c.series[p.i];
+    const type = p.t === "start" ? "start" : p.t === "peak" ? "peak" : "trough";
+    const word = p.t === "peak" ? "阶段性峰值" : p.t === "trough" ? "阶段性谷底" : "周期起点";
+    const seg = j > 0 ? c.segs[j - 1] : null;
+    const move = seg ? `${seg.yrs} 年${seg.dir > 0 ? "上行" : "下行"} ${pct(seg.chg)}，年均 ${pct(seg.cagr)}` : (s.src || "序列起点");
+    return `<div class="tl-t">${s.y}</div>
+      <span class="tl-dot ${type === "peak" ? "pk" : type === "trough" ? "tr" : ""}"></span>
+      <div class="tl-c">
+        <div class="h"><b>${word}</b><span class="num">${s.p.toFixed(2)}</span><i>万元/吨</i></div>
+        <p>${move}　·　${PIVOT_NOTE[s.y] || s.src}</p>
+      </div>`;
+  }).join("");
+}
+
+/* ===== 季节指数 ===== */
+const SEASON_STAT = [
+  { m: 1, idx: 0.921, hi: 0, lo: 4 },
+  { m: 2, idx: 0.975, hi: 1, lo: 0 },
+  { m: 3, idx: 1.022, hi: 3, lo: 1 },
+  { m: 4, idx: 1.012, hi: 1, lo: 2 },
+  { m: 5, idx: 0.983, hi: 1, lo: 0 },
+  { m: 6, idx: 0.968, hi: 1, lo: 1 },
+  { m: 7, idx: 0.950, hi: 0, lo: 0 },
+  { m: 8, idx: 0.970, hi: 1, lo: 1 },
+  { m: 9, idx: 1.037, hi: 1, lo: 0 },
+  { m: 10, idx: 1.015, hi: 0, lo: 1 },
+  { m: 11, idx: 1.037, hi: 0, lo: 0 },
+  { m: 12, idx: 1.118, hi: 2, lo: 1 }
+];
+function renderSeason() {
+  const rows = state.rows;
+  const sums = Array.from({ length: 12 }, () => [0, 0]);
+  rows.forEach(r => {
+    const d = new Date(r.d);
+    if (d.getFullYear() !== 2026) return;
+    const m = d.getMonth();
+    sums[m][0] += r.b; sums[m][1] += 1;
+  });
+  const avgOf = i => sums[i][1] ? sums[i][0] / sums[i][1] : 0;
+  document.getElementById("seasonBody").innerHTML = SEASON_STAT.map(s => {
+    const w = SEASON_W.warm[s.m - 1];
+    return `<tr><td><b>${s.m} 月</b></td><td class="num">${s.idx.toFixed(3)}</td>` +
+      `<td class="num">${s.hi || "—"}</td><td class="num">${s.lo || "—"}</td>` +
+      `<td class="num">${sums[s.m - 1][1] ? avgOf(s.m - 1).toFixed(2) : "—"}</td>` +
+      `<td>${w.toFixed(2)}×　<span class="mut">${w >= 1 ? "加仓" : "减仓"}</span></td></tr>`;
+  }).join("");
+
+  const ch = getChart("chartSeason");
+  if (!ch) return;
+  ch.setOption({
+    grid: { left: 48, right: 16, top: 30, bottom: 30 },
+    tooltip: {
+      trigger: "item",
+      backgroundColor: "rgba(255,255,255,.98)", borderColor: "#d8d3c8",
+      textStyle: { color: "#1b1f24", fontSize: 12 },
+      formatter: p => {
+        const s = SEASON_STAT[p.dataIndex];
+        return `${s.m} 月　季节指数 <b style="color:#ad6d1c">${s.idx.toFixed(3)}</b><br/>年度高点 ${s.hi} 次 · 年度低点 ${s.lo} 次`;
+      }
+    },
+    xAxis: Object.assign({}, AX, { type: "category", data: SEASON_STAT.map(s => s.m + "月"), axisLabel: { color: "#6b747d", fontSize: 10.5, fontFamily: "FangSong, 仿宋, serif" } }),
+    yAxis: Object.assign({}, AX, { type: "value", name: "指数", nameTextStyle: { color: "#6d777f", fontSize: 11 }, axisLabel: { color: "#6b747d", fontSize: 11, fontFamily: "FangSong, 仿宋, serif" } }),
+    series: [{
+      type: "bar", barWidth: "54%",
+      data: SEASON_STAT.map(s => ({
+        value: s.idx,
+        itemStyle: { color: s.idx >= 1.03 ? "#ad6d1c" : s.idx <= 0.98 ? "rgba(46,125,50,.55)" : "#b9b3a6" }
+      })),
+      label: { show: true, position: "top", distance: 4, formatter: p => SEASON_STAT[p.dataIndex].idx.toFixed(2), color: "#6b747d", fontSize: 9.5, fontFamily: "FangSong, 仿宋, serif" },
+      markLine: { silent: true, symbol: "none", lineStyle: { color: "rgba(120,130,140,.55)", type: "dashed", width: 1 }, label: { show: false }, data: [{ yAxis: 1 }] }
+    }]
+  }, true);
+}
+
+/* ===== 周期统计与分段 ===== */
+function renderCycle() {
+  const c = analyzeCycle();
+  const cells = [
+    { k: "平均上行时长", v: c.avgUp.toFixed(1) + " 年", n: "上行段 " + c.segs.filter(s => s.dir > 0).length + " 段" },
+    { k: "平均下行时长", v: c.avgDown.toFixed(1) + " 年", n: "下行段 " + c.segs.filter(s => s.dir < 0).length + " 段" },
+    { k: "上涨年份", v: c.upYears + " 年", n: "共 " + c.series.length + " 年样本" },
+    { k: "下跌年份", v: c.downYears + " 年", n: "涨跌比 " + (c.upYears / Math.max(1, c.downYears)).toFixed(2) },
+    { k: "年度波动率", v: (c.vol * 100).toFixed(1) + "%", n: "年度涨跌幅标准差" },
+    { k: "最长连续同向", v: c.maxSame + " 年", n: "单一方向未反转" },
+    { k: "本轮累计涨幅", v: pct(c.segs[c.segs.length - 1].chg), n: c.segs[c.segs.length - 1].from + " → " + c.segs[c.segs.length - 1].to },
+    { k: "当前位置", v: c.last.v.toFixed(2), n: "较 " + c.series[0].y + " 年 " + pct(c.last.v / c.series[0].p - 1) }
+  ];
+  document.getElementById("cycleStats").innerHTML = cells.map(x => `<div class="stat"><div class="k">${x.k}</div><div class="v num">${x.v}</div><div class="n">${x.n}</div></div>`).join("");
+
+  document.getElementById("segBody").innerHTML = c.segs.map(s =>
+    `<tr><td>${s.from} → ${s.to}</td><td class="${s.dir > 0 ? "pos" : "neg"}">${s.dir > 0 ? "上行" : "下行"}</td><td>${s.a.toFixed(2)}</td><td>${s.b.toFixed(2)}</td><td class="${s.dir > 0 ? "pos" : "neg"}">${pct(s.chg)}</td><td>${pct(s.cagr)} / 年</td></tr>`
+  ).join("");
+  document.getElementById("segCount").textContent = "反转阈值 12% · " + c.segs.length + " 段";
+}
+
+/* ===== 量能旁证 ===== */
+const FACTS = [
+  { k: "全国产量", v: "80,842 标吨", p: "2025 年 1—9 月钨精矿产量，同比 -2.06%；9 月单月 8,835 标吨。产量是钨最接近“成交量”的替代口径。", src: "中国钨市场分析报告（2025Q3）/ 中国钨协" },
+  { k: "全球供给", v: "8.5 万吨", p: "2025 年全球钨产量 8.5 万吨，其中中国 6.7 万吨、占 78%，越南 3.5%，哈俄朝各约 2,000 吨。", src: "USGS，经财新网 2026-07-03" },
+  { k: "单笔招标成交", v: "100 标吨", p: "湖南某矿山线上招标低度钨精矿约 100 标吨（综合品位 19% 左右），成交价 37.1 万元/标吨——这就是钨的一笔成交。", src: "上海有色网 SMM 快讯 2026-11-13" },
+  { k: "零单折价", v: "37.5—38 万", p: "2026 年 11 月，50% 以上钨精矿零单成交集中在 37.5—38 万元/标吨，明显低于同期长单价，市场呈“有价无市”。", src: "SMM / 市场调研报道 2026-11" }
+];
+function renderFacts() {
+  document.getElementById("facts").innerHTML = FACTS.map(f =>
+    `<div class="fact"><div class="k">${f.k}</div><div class="v num">${f.v}</div><p>${f.p}</p><span class="src num">${f.src}</span></div>`
+  ).join("");
+}
+
+/* ===== 行情抓取 ===== */
+function jsonp(url, ms) {
+  ms = ms || 6000;
+  return new Promise((res, rej) => {
+    const cb = "wq_" + Math.random().toString(36).slice(2);
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; cleanup(); rej(new Error("timeout")); } }, ms);
+    const s = document.createElement("script");
+    function cleanup() {
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (s.parentNode) s.remove();
+      clearTimeout(timer);
+    }
+    window[cb] = d => { if (done) return; done = true; cleanup(); res(d); };
+    s.src = url + (url.includes("?") ? "&" : "?") + "cb=" + cb;
+    s.onerror = () => { if (done) return; done = true; cleanup(); rej(new Error("network")); };
+    document.head.appendChild(s);
+  });
+}
+
+async function quoteEastmoney(item) {
+  const url = "https://push2.eastmoney.com/api/qt/stock/get?secid=" + item.secid +
+    "&fields=f43,f58,f60,f47,f48,f170&ut=fa5fd1943c7b386f172d6893dbfba10b";
+  const r = await jsonp(url);
+  if (!r || !r.data || r.data.f43 == null) throw new Error("empty");
+  const d = r.data;
+  return { name: item.name, code: item.tag, price: d.f43 / 100, prev: d.f60 / 100, chg: d.f170 / 100, vol: d.f47, amt: d.f48, src: "东方财富" };
+}
+
+function quoteTencent(item) {
+  return new Promise((res, rej) => {
+    const key = "v_" + item.code;
+    const s = document.createElement("script");
+    const timer = setTimeout(() => { s.remove(); rej(new Error("timeout")); }, 6000);
+    s.src = "https://qt.gtimg.cn/q=" + item.code + "&_=" + Date.now();
+    s.onload = () => {
+      clearTimeout(timer);
+      try {
+        const raw = window[key];
+        if (!raw) throw new Error("empty");
+        const f = raw.split("~");
+        const price = parseFloat(f[3]), prev = parseFloat(f[4]);
+        res({ name: item.name, code: item.tag, price, prev, chg: prev ? price / prev - 1 : 0, vol: parseFloat(f[6]) || 0, amt: (parseFloat(f[37]) || 0) * 1e4, src: "腾讯行情" });
+      } catch (e) { rej(e); }
+      s.remove();
+    };
+    s.onerror = () => { clearTimeout(timer); s.remove(); rej(new Error("network")); };
+    document.head.appendChild(s);
+  });
+}
+
+async function fetchQuotes(silent) {
+  const dot = document.getElementById("dataDot");
+  if (!silent) dot.className = "dot load";
+  for (const item of QUOTE_LIST) {
+    try { state.quotes[item.code] = await quoteEastmoney(item); }
+    catch (e1) {
+      try { state.quotes[item.code] = await quoteTencent(item); }
+      catch (e2) { state.quotes[item.code] = state.quotes[item.code] || null; }
+    }
+  }
+  renderQuotes();
+  const okAll = QUOTE_LIST.every(i => state.quotes[i.code]);
+  dot.className = "dot " + (okAll ? "ok" : "err");
+  document.getElementById("dataPillText").textContent = okAll ? "行情已同步" : "行情部分失败";
+}
+
+function renderQuotes() {
+  const box = document.getElementById("quoteBox");
+  if (!box) return;
+  box.innerHTML = QUOTE_LIST.map(item => {
+    const q = state.quotes[item.code];
+    if (!q) return `<div class="q"><div class="n"><b>${item.name}</b><span>${item.tag}</span></div><div class="p num mut">—</div><div class="c num mut">待抓取</div></div>`;
+    return `<div class="q">
+      <div class="n"><b>${item.name}</b><span>${q.code} · ${q.src}</span></div>
+      <div class="p num">${q.price.toFixed(2)}<small>量 ${(q.vol / 1e4).toFixed(2)} 万手</small></div>
+      <div class="c num ${bias(q.chg)}">${pct(q.chg)}<small style="display:block;font-size:10px;color:#818a94">额 ${(q.amt / 1e8).toFixed(2)} 亿</small></div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== 数据表 ===== */
+function renderTable() {
+  const rows = state.rows.slice().reverse();
+  document.getElementById("tblBody").innerHTML = rows.map(r =>
+    `<tr><td>${r.d}</td><td>${r.b.toFixed(2)}</td><td>${r.w.toFixed(2)}</td><td>${r.a.toFixed(2)}</td><td style="text-align:left" class="mut">${r.src || "内置"}</td></tr>`
+  ).join("");
+  document.getElementById("rowCount").textContent = state.rows.length + " 期";
+  document.getElementById("lastUpdate").textContent = "更新 " + state.rows[state.rows.length - 1].d;
+}
+
+function renderTrades() {
+  const r = state.result;
+  if (!r) return;
+  const rows = r.trades.slice().reverse();
+  document.getElementById("tblTrade").innerHTML = rows.length ? rows.map(t => {
+    const d = new Date(t.t), z = v => String(v).padStart(2, "0");
+    const ds = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+    return `<tr><td>${ds}</td><td class="${t.type === "buy" ? "" : "neg"}">${t.type === "buy" ? "买入" : "卖出"}</td><td>${t.px.toFixed(2)}</td><td>${t.amt.toFixed(1)}</td><td style="text-align:left" class="mut">${t.note}${t.ret != null ? "（" + pct(t.ret) + "）" : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="mut" style="text-align:center;padding:20px">当前参数下无成交</td></tr>`;
+  document.getElementById("footCount").textContent = r.trades.length + " 笔";
+}
+
+/* ===== 参数与渲染 ===== */
+const $ = id => document.getElementById(id);
+function readCfg() {
+  return {
+    strategy: $("strat").value,
+    dcaTimes: $("dcaForever").checked ? 0 : Math.max(1, +$("dcaTimesNum").value || 12),
+    dcaEvery: +$("dcaEvery").value || 1,
+    season: $("seasonW").value,
+    chand: +$("chand").value,
+    stopLoss: +$("stopLoss").value,
+    buyCost: +$("buyCost").value,
+    qty: Math.max(0.1, +$("qty").value || 60),
+    capital: Math.max(1000, +$("capital").value || 50000),
+    cycleMode: $("cycleMode").checked,
+    maxTons: 100
+  };
+}
+
+/* 定投间隔随数据源变化：半月序列按月 / 年度序列按年 */
+function buildEveryOptions() {
+  const sel = $("dcaEvery");
+  const old = +sel.value || 1;
+  const half = state.mode !== "year";
+  const opts = half
+    ? [[1, "每期都投（半月）"], [2, "每 2 期（约 1 个月）"], [3, "每 3 期（约 1.5 个月）"], [4, "每 4 期（约 2 个月）"], [6, "每 6 期（约 3 个月）"], [12, "每 12 期（约半年）"], [24, "每 24 期（约 1 年）"]]
+    : [[1, "每期都投（每年）"], [2, "每 2 期（每 2 年）"], [3, "每 3 期（每 3 年）"], [5, "每 5 期（每 5 年）"]];
+  sel.innerHTML = opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+  sel.value = String(opts.some(o => o[0] === old) ? old : 1);
+}
+
+function syncUI() {
+  const s = $("strat").value;
+  $("chandVal").textContent = $("chand").value + "%";
+  $("stopLossVal").textContent = $("stopLoss").value + "%";
+  $("buyCostVal").textContent = (+$("buyCost").value).toFixed(1).replace(".0", "") + "%";
+  const forever = $("dcaForever").checked;
+  $("dcaTimesNum").disabled = forever;
+  const cycleOn = $("cycleMode").checked;
+  [$("dcaTimesNum"), $("dcaForever")].forEach(el => {
+    const fld = el.closest(".fld");
+    if (fld) fld.style.display = cycleOn ? "none" : "";
+  });
+  const every = +$("dcaEvery").value || 1;
+  const nRows = state.mode === "year" ? YEARLY_ROWS.length : state.rows.length;
+  const slots = Math.floor((nRows - 1) / Math.max(1, every)) + 1;
+  const times = Math.max(1, +$("dcaTimesNum").value || 12);
+  const total = forever ? slots : Math.min(times, slots);
+  const unit = state.mode === "year" ? "年" : "期";
+  $("dcaTimesHint").textContent = forever
+    ? `持续定投：每 ${every} ${unit}一次，共 ${slots} 次。`
+    : `第 1 次起共 ${total} 次；1 ${unit} = ${state.mode === "year" ? "1 年" : "半个月"}。`;
+  const qty = Math.max(0.1, +$("qty").value || 10);
+  const px = state.rows.length ? state.rows[state.rows.length - 1].b : 0;
+  $("qtyHint").textContent = "每次约 " + (qty * px * (1 + +$("buyCost").value / 100)).toFixed(1) + " 万元（按最新价含成本）";
+  $("dcaHint").textContent = $("cycleMode").checked
+    ? "中周期定投：单账户 " + (+$("capital").value / 10000).toFixed(1) + " 亿元、不追加；每期基准预算 " + qty + " 万元，按周期位置分档（2.0 / 1.0 / 0.5 / 0.3）与季节权重缩放，单期上限 100 吨；出场当期停投、下一期恢复。"
+    : "共投 " + total + " 次，每次预算 " + qty + " 万元；止损或最高值回撤出场后，下期继续定投。";
+  const sw = $("seasonW").value;
+  $("seasonW").disabled = state.mode === "year" || $("cycleMode").checked;
+  $("seasonHint").textContent = $("cycleMode").checked
+    ? "中周期模式用淡旺季权重：12 月 0.40、1 月 1.10、7 月 1.07、3/11 月 0.96，系数再乘周期分档——12 月最不宜买。"
+    : state.mode === "year"
+    ? "年度样本按年投，季节权重不生效；切到「半月长单」可用。"
+    : sw === "off"
+      ? "关闭：每期等量买入，全年按均匀节奏。"
+      : sw === "warm"
+        ? "温和：1 月 1.41×、4/6 月 1.22×、7/10 月 1.13×，12 月 0.56×、3/5 月 0.75×，全年总吨位不变。"
+        : "激进：1 月 2.21×、6/10 月 1.66×，12 月 0.33×，权重极端，仅作上限参考。";
+  $("railSub").textContent = state.rows.length + " 期样本";
+}
+function renderMeta() {
+  const rows = (state.active && state.active.length) ? state.active : state.rows;
+  const first = rows[0], last = rows[rows.length - 1];
+  const span = state.mode === "year" ? first.y + "—" + last.y : first.d + " → " + last.d;
+  $("metaBar").innerHTML = `<span>样本区间 ${span}</span><span>样本点 ${rows.length}</span><span>年度点 ${YEARLY.length}</span><span>长单点 ${state.rows.length}</span><span>策略 ${state.cfg && state.cfg.cycleMode ? "中周期定投 · 单池" : "定投"}</span><span>基准预算 ${state.cfg ? state.cfg.qty : 400} 万元/期</span><span>止损 ${state.cfg ? state.cfg.stopLoss : 8}% / 最高值回撤 ${state.cfg ? state.cfg.chand : 12}%</span><span>资金 ${((state.cfg ? state.cfg.capital : 50000) / 10000).toFixed(1)} 亿元</span>`;
+}
+
+function renderAll() {
+  renderMeta(); renderKPIs(); renderMain(); renderEquity(); renderDD(); renderMetrics(); renderRegimePanel();
+  renderYear(); renderTimeline(); renderCycle(); renderSeason();
+  renderTable(); renderTrades(); renderQuotes();
+}
+function run() {
+  state.cfg = readCfg();
+  state.active = state.mode === "year" ? YEARLY_ROWS : state.rows;
+  if (state.mode === "year") state.key = "b";
+  state.results = runAll(state.cfg, state.active);
+  state.result = state.results[state.cfg.strategy];
+  renderAll();
+}
+
+/* ===== 交互 ===== */
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast.tm);
+  toast.tm = setTimeout(() => t.classList.remove("on"), 2200);
+}
+let maskCb = null;
+function confirmBox(title, text, cb) {
+  $("maskTitle").textContent = title;
+  $("maskText").textContent = text;
+  maskCb = cb;
+  $("mask").classList.add("on");
+}
+
+function bindEvents() {
+  $("srcTabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    [...$("srcTabs").children].forEach(x => x.classList.toggle("on", x === b));
+    state.mode = b.dataset.src;
+    $("keyTabs").style.display = state.mode === "year" ? "none" : "";
+    if (state.mode === "year") {
+      state.key = "b";
+      [...$("keyTabs").children].forEach(x => x.classList.toggle("on", x.dataset.key === "b"));
+    }
+    buildEveryOptions();
+    syncUI();
+    run();
+    toast(state.mode === "year" ? "已切换 " + YEARLY[0].y + "—" + YEARLY[YEARLY.length - 1].y + " 年度序列" : "已切换半月长单序列");
+  });
+  $("keyTabs").addEventListener("click", e => {
+    if (state.mode === "year") return;
+    const b = e.target.closest("button");
+    if (!b) return;
+    [...$("keyTabs").children].forEach(x => x.classList.toggle("on", x === b));
+    state.key = b.dataset.key;
+    run();
+  });
+  ["chand", "stopLoss", "buyCost"].forEach(id => {
+    $(id).addEventListener("input", syncUI);
+    $(id).addEventListener("change", () => { syncUI(); run(); });
+  });
+  $("qty").addEventListener("input", syncUI);
+  $("qty").addEventListener("change", () => { syncUI(); run(); });
+  $("dcaTimesNum").addEventListener("input", syncUI);
+  $("dcaTimesNum").addEventListener("change", () => { syncUI(); if ($("strat").value === "dca") run(); });
+  $("dcaForever").addEventListener("change", () => { syncUI(); if ($("strat").value === "dca") run(); });
+  $("dcaEvery").addEventListener("change", () => { syncUI(); if ($("strat").value === "dca") run(); });
+  $("seasonW").addEventListener("change", () => { syncUI(); if ($("strat").value === "dca") run(); });
+  $("strat").addEventListener("change", () => { syncUI(); run(); });
+  $("btnRun").addEventListener("click", () => { run(); toast("回测已更新"); });
+  $("btnReset").addEventListener("click", () => {
+    $("strat").value = "dca"; $("dcaForever").checked = true; $("dcaTimesNum").value = 12; $("dcaEvery").value = "1";
+    $("chand").value = 12; $("stopLoss").value = 8; $("buyCost").value = 5; $("qty").value = 400; $("capital").value = 50000;
+    $("seasonW").value = "warm";
+    syncUI(); run(); toast("已恢复默认参数");
+  });
+  $("btnFetch").addEventListener("click", () => fetchQuotes(false));
+
+  $("btnExport").addEventListener("click", () => exportCSV(state.rows, "钨价序列.csv"));
+  $("btnExportTrades").addEventListener("click", () => {
+    const r = state.result;
+    const body = r.trades.map(t => {
+      const d = new Date(t.t), z = v => String(v).padStart(2, "0");
+      const ds = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+      return [ds, t.type === "buy" ? "买入" : "卖出", t.px.toFixed(2), t.amt.toFixed(2), t.note].join(",");
+    });
+    const blob = new Blob(["\uFEFF日期,方向,成交价,金额,说明\n" + body.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "回测交易记录.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  $("fileInput").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const rows = parseCSV(String(fr.result));
+        if (!rows.length) return toast("未识别到有效数据");
+        state.rows = rows;
+        saveStore(); syncUI(); run(); toast("已导入 " + rows.length + " 期");
+      } catch (err) { toast("CSV 解析失败"); }
+    };
+    fr.readAsText(f, "UTF-8");
+    e.target.value = "";
+  });
+
+  $("btnAdd").addEventListener("click", () => {
+    const d = $("mDate").value, b = +$("mB").value, w = +$("mW").value, a = +$("mA").value;
+    if (!d || !isFinite(b) || b <= 0) return toast("请填写日期与黑钨价格");
+    state.rows = normalizeRows(state.rows.concat([{ d, b, w: isFinite(w) ? w : b, a: isFinite(a) ? a : NaN, src: "手工补录" }]));
+    saveStore(); syncUI(); run(); toast("已追加 " + d);
+  });
+
+  $("btnReset2").addEventListener("click", () => confirmBox("恢复内置序列", "将丢弃本地导入与补录的数据，恢复为内置的 2020—2026 年长单序列。确定继续？", () => {
+    state.rows = SERIES_BUILTIN.map(r => ({ ...r }));
+    saveStore(); syncUI(); run(); toast("已恢复内置序列");
+  }));
+  $("maskCancel").addEventListener("click", () => { $("mask").classList.remove("on"); maskCb = null; });
+  $("maskOk").addEventListener("click", () => { $("mask").classList.remove("on"); const cb = maskCb; maskCb = null; if (cb) cb(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $("mask").classList.remove("on"); });
+}
+
+/* ===== 启动 ===== */
+function init() {
+  loadStore();
+  renderFacts();
+  buildEveryOptions();
+  syncUI();
+  bindEvents();
+  const last = state.rows[state.rows.length - 1];
+  if (last) { $("mDate").value = last.d; $("mB").value = last.b; $("mW").value = last.w; $("mA").value = last.a; }
+  loadECharts().then(() => {
+    run();
+    fetchQuotes(true);
+    setInterval(() => { if (!document.hidden) fetchQuotes(true); }, 5 * 60 * 1000);
+  });
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

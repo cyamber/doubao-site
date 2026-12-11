@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>项目成品页</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --line:#e6e8ec; --txt:#1b1f24;
+    --sub:#6b7280; --accent:#1f6feb; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;padding:28px 18px 48px;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{margin-bottom:26px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px}
+  .lead{color:var(--sub);font-size:14px;margin:0}
+  .grid{display:grid;gap:12px}
+  a.card{
+    display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  a.card:active{transform:scale(.99)}
+  @media (hover:hover){a.card:hover{border-color:#c9d4e6;transform:translateY(-1px)}}
+  .t{font-size:16px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .t .tag{font-size:11px;font-weight:500;color:var(--accent);background:#eef4ff;border-radius:999px;padding:2px 8px}
+  .d{font-size:13px;color:var(--sub);margin:0}
+  footer{margin-top:28px;font-size:12px;color:#9aa1ab;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>项目成品页</h1>
+    <p class="lead">手机上直接打开查看，数据已内嵌在页面里，离线也能看。</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="钨矿投资分析报告.html">
+      <p class="t">钨矿投资分析报告 <span class="tag">完整版</span></p>
+      <p class="d">行情判断 · 三种策略 · 回测结论（交互图表，可点按）</p>
+    </a>
+    <a class="card" href="钨矿投资汇报材料.html">
+      <p class="t">钨矿投资汇报材料 <span class="tag">汇报</span></p>
+      <p class="d">汇报用的精简演示页，左右滑动翻页</p>
+    </a>
+    <a class="card" href="钨矿价格回测系统.html">
+      <p class="t">钨矿价格回测系统 <span class="tag">工具</span></p>
+      <p class="d">参数调整与买卖点标记，实时看净值曲线</p>
+    </a>
+    <a class="card" href="钨矿投资一体化控制台.html">
+      <p class="t">钨矿投资一体化控制台 <span class="tag">工具</span></p>
+      <p class="d">报告、回测、图表集中入口</p>
+    </a>
+    <a class="card" href="钨矿投资分析报告思维导图.png">
+      <p class="t">分析报告思维导图 <span class="tag">图</span></p>
+      <p class="d">一页看懂报告结构，可放大查看</p>
+    </a>
+  </div>
+
+  <footer>
+    个人项目页 · 内容仅供本人使用<br>
+    源文件在私有仓库 cyamber/doubao-projects
+  </footer>
+</div>
+</body>
+</html>
