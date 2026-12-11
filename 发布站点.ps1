@@ -3,29 +3,30 @@
 
 $ErrorActionPreference = "Stop"
 $git = "C:\Program Files\Git\cmd\git.exe"
-$src = "D:\我的文件\doubao\钨矿投资"
+$proj = "D:\我的文件\doubao\项目"
 $dst = "D:\我的文件\doubao-网页站点"
 
-$files = @(
-    "钨矿投资分析报告.html",
-    "钨矿价格回测系统.html",
-    "钨矿投资一体化控制台.html",
-    "钨矿投资汇报材料.html",
-    "钨矿投资分析报告思维导图.png"
+# 源文件 -> 站点文件名
+$items = @(
+    @{ src = "$proj\钨矿投资\钨矿投资分析报告.html";       name = "钨矿投资分析报告.html" },
+    @{ src = "$proj\钨矿投资\钨矿投资汇报材料.html";       name = "钨矿投资汇报材料.html" },
+    @{ src = "$proj\钨矿投资\钨矿价格回测系统.html";       name = "钨矿价格回测系统.html" },
+    @{ src = "$proj\钨矿投资\钨矿投资一体化控制台.html";   name = "钨矿投资一体化控制台.html" },
+    @{ src = "$proj\钨矿投资\钨矿投资分析报告思维导图.png"; name = "钨矿投资分析报告思维导图.png" },
+    @{ src = "$proj\班主任工作台\班主任工作台网页应用.html"; name = "班主任工作台.html" }
 )
 
-foreach ($f in $files) {
-    $from = Join-Path $src $f
-    if (-not (Test-Path -LiteralPath $from)) {
-        Write-Host "跳过（源文件不存在）: $f" -ForegroundColor Yellow
+foreach ($it in $items) {
+    if (-not (Test-Path -LiteralPath $it.src)) {
+        Write-Host "跳过（源文件不存在）: $($it.src)" -ForegroundColor Yellow
         continue
     }
-    $to = Join-Path $dst $f
-    Copy-Item -LiteralPath $from -Destination $to -Force
-    Write-Host "已更新: $f"
+    $to = Join-Path $dst $it.name
+    Copy-Item -LiteralPath $it.src -Destination $to -Force
+    Write-Host "已更新: $($it.name)"
 
     # 给网页加 noindex，避免站点被搜索引擎收录
-    if ($f -like "*.html") {
+    if ($it.name -like "*.html") {
         $c = Get-Content -LiteralPath $to -Raw -Encoding UTF8
         if ($c -notmatch 'name="robots"') {
             $c = [regex]::Replace($c, '(?i)<head[^>]*>', {

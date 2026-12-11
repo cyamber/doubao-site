@@ -16,51 +16,88 @@
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
     line-height:1.6;
   }
-  .wrap{max-width:760px;margin:0 auto}
-  header{margin-bottom:26px}
+  .wrap{max-width:780px;margin:0 auto}
+  header{margin-bottom:22px}
   h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px}
   .lead{color:var(--sub);font-size:14px;margin:0}
+  h2{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:1px;margin:26px 0 10px}
   .grid{display:grid;gap:12px}
   a.card{
     display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:16px 18px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
+    padding:15px 17px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
     transition:transform .15s ease,border-color .15s ease;
   }
   a.card:active{transform:scale(.99)}
   @media (hover:hover){a.card:hover{border-color:#c9d4e6;transform:translateY(-1px)}}
-  .t{font-size:16px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .t{font-size:16px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .t .tag{font-size:11px;font-weight:500;color:var(--accent);background:#eef4ff;border-radius:999px;padding:2px 8px}
+  .t .tag.gray{color:#57606a;background:#f0f2f5}
   .d{font-size:13px;color:var(--sub);margin:0}
-  footer{margin-top:28px;font-size:12px;color:#9aa1ab;text-align:center;line-height:1.8}
+  .two{display:grid;gap:10px}
+  @media (min-width:620px){.two{grid-template-columns:1fr 1fr}}
+  footer{margin-top:30px;font-size:12px;color:#9aa1ab;text-align:center;line-height:1.8}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>项目成品页</h1>
-    <p class="lead">手机上直接打开查看，数据已内嵌在页面里，离线也能看。</p>
+    <p class="lead">网页类成品直接点开看；文档类项目跳到仓库对应文件夹。</p>
   </header>
 
+  <h2>网页成品（可直接打开）</h2>
   <div class="grid">
     <a class="card" href="钨矿投资分析报告.html">
-      <p class="t">钨矿投资分析报告 <span class="tag">完整版</span></p>
-      <p class="d">行情判断 · 三种策略 · 回测结论（交互图表，可点按）</p>
+      <p class="t">钨矿投资分析报告 <span class="tag">钨矿投资</span></p>
+      <p class="d">行情判断 · 三种策略 · 回测结论，交互图表可点按</p>
     </a>
     <a class="card" href="钨矿投资汇报材料.html">
-      <p class="t">钨矿投资汇报材料 <span class="tag">汇报</span></p>
-      <p class="d">汇报用的精简演示页，左右滑动翻页</p>
+      <p class="t">钨矿投资汇报材料 <span class="tag">钨矿投资</span></p>
+      <p class="d">汇报用精简演示页，左右滑动翻页</p>
     </a>
     <a class="card" href="钨矿价格回测系统.html">
-      <p class="t">钨矿价格回测系统 <span class="tag">工具</span></p>
-      <p class="d">参数调整与买卖点标记，实时看净值曲线</p>
+      <p class="t">钨矿价格回测系统 <span class="tag">钨矿投资</span></p>
+      <p class="d">调参数、看买卖点与净值曲线</p>
     </a>
     <a class="card" href="钨矿投资一体化控制台.html">
-      <p class="t">钨矿投资一体化控制台 <span class="tag">工具</span></p>
+      <p class="t">钨矿投资一体化控制台 <span class="tag">钨矿投资</span></p>
       <p class="d">报告、回测、图表集中入口</p>
     </a>
+    <a class="card" href="班主任工作台.html">
+      <p class="t">班主任工作台 <span class="tag">班主任工作台</span></p>
+      <p class="d">学生信息、考勤、积分统计（图表需联网加载）</p>
+    </a>
     <a class="card" href="钨矿投资分析报告思维导图.png">
-      <p class="t">分析报告思维导图 <span class="tag">图</span></p>
+      <p class="t">分析报告思维导图 <span class="tag gray">图</span></p>
       <p class="d">一页看懂报告结构，可放大查看</p>
+    </a>
+  </div>
+
+  <h2>项目文件夹（原始文档 · 需登录 GitHub）</h2>
+  <div class="two">
+    <a class="card" href="https://github.com/cyamber/doubao-projects/tree/main/项目/公文写作">
+      <p class="t">公文写作 <span class="tag gray">185 个文件</span></p>
+      <p class="d">两项收入报告、园区贷起草说明、赣深联合授信说明、工作总结等</p>
+    </a>
+    <a class="card" href="https://github.com/cyamber/doubao-projects/tree/main/项目/投票情况">
+      <p class="t">业主大会投票 <span class="tag gray">22 个文件</span></p>
+      <p class="d">线上/线下投票汇总、未投票名单、结果公告与确认书</p>
+    </a>
+    <a class="card" href="https://github.com/cyamber/doubao-projects/tree/main/项目/脐橙">
+      <p class="t">脐橙发货台账 <span class="tag gray">15 个文件</span></p>
+      <p class="d">石灰橙逐批发货订单、运费与成本汇总表</p>
+    </a>
+    <a class="card" href="https://github.com/cyamber/doubao-projects/tree/main/项目/充电桩">
+      <p class="t">充电桩 <span class="tag gray">3 个文件</span></p>
+      <p class="d">车位合同、发票与授权委托书模板</p>
+    </a>
+    <a class="card" href="https://github.com/cyamber/doubao-projects/tree/main/项目/其他材料">
+      <p class="t">其他材料 <span class="tag gray">4 个文件</span></p>
+      <p class="d">矿业公司组建任务清单、接娃兴趣班日程表等</p>
+    </a>
+    <a class="card" href="https://github.com/cyamber/doubao-projects">
+      <p class="t">整个仓库 <span class="tag gray">含脚本</span></p>
+      <p class="d">report 生成脚本、数据、素材的完整版本</p>
     </a>
   </div>
 
