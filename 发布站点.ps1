@@ -16,11 +16,24 @@ $files = @(
 
 foreach ($f in $files) {
     $from = Join-Path $src $f
-    if (Test-Path -LiteralPath $from) {
-        Copy-Item -LiteralPath $from -Destination (Join-Path $dst $f) -Force
-        Write-Host "已更新: $f"
-    } else {
+    if (-not (Test-Path -LiteralPath $from)) {
         Write-Host "跳过（源文件不存在）: $f" -ForegroundColor Yellow
+        continue
+    }
+    $to = Join-Path $dst $f
+    Copy-Item -LiteralPath $from -Destination $to -Force
+    Write-Host "已更新: $f"
+
+    # 给网页加 noindex，避免站点被搜索引擎收录
+    if ($f -like "*.html") {
+        $c = Get-Content -LiteralPath $to -Raw -Encoding UTF8
+        if ($c -notmatch 'name="robots"') {
+            $c = [regex]::Replace($c, '(?i)<head[^>]*>', {
+                param($m)
+                $m.Value + "`r`n<meta name=`"robots`" content=`"noindex,nofollow`">"
+            }, 1)
+            Set-Content -LiteralPath $to -Value $c -Encoding utf8 -NoNewline
+        }
     }
 }
 
