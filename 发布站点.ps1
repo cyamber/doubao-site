@@ -2,7 +2,16 @@
 # 用法：双击同目录下的「发布站点.bat」
 
 $ErrorActionPreference = "Stop"
-$git = "C:\Program Files\Git\cmd\git.exe"
+
+# 自动定位 git（不同电脑安装位置不一样）
+$git = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $git) {
+    foreach ($p in @("C:\Program Files\Git\cmd\git.exe", "D:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
+        if (Test-Path -LiteralPath $p) { $git = $p; break }
+    }
+}
+if (-not $git) { throw "未找到 git，请先安装 Git for Windows。" }
+
 $proj = "D:\我的文件\doubao\项目"
 $dst = "D:\我的文件\doubao-网页站点"
 
@@ -13,7 +22,8 @@ $items = @(
     @{ src = "$proj\钨矿投资\钨矿价格回测系统.html";       name = "钨矿价格回测系统.html" },
     @{ src = "$proj\钨矿投资\钨矿投资一体化控制台.html";   name = "钨矿投资一体化控制台.html" },
     @{ src = "$proj\钨矿投资\钨矿投资分析报告思维导图.png"; name = "钨矿投资分析报告思维导图.png" },
-    @{ src = "$proj\班主任工作台\班主任工作台网页应用.html"; name = "班主任工作台.html" }
+    @{ src = "$proj\班主任工作台\班主任工作台网页应用.html"; name = "班主任工作台.html" },
+    @{ src = "$proj\金融工作台\赣州市县域金融数据工作台.html"; name = "金融工作台.html" }
 )
 
 foreach ($it in $items) {
