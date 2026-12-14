@@ -23,7 +23,7 @@ $items = @(
     @{ src = "$proj\钨矿投资\钨矿投资一体化控制台.html";   name = "钨矿投资一体化控制台.html" },
     @{ src = "$proj\钨矿投资\钨矿投资分析报告思维导图.png"; name = "钨矿投资分析报告思维导图.png" },
     @{ src = "$proj\班主任工作台\班主任工作台网页应用.html"; name = "班主任工作台.html" },
-    @{ src = "$proj\金融工作台\赣州市县域金融数据工作台.html"; name = "金融工作台.html" }
+    @{ src = "$proj\金融工作台\赣州市县域金融数据工作台.html"; name = "jr-workbench.html" }
 )
 
 foreach ($it in $items) {
@@ -62,3 +62,4 @@ if (-not $changed) {
 
 Write-Host "已发布：https://cyamber.github.io/doubao-site/" -ForegroundColor Green
 Write-Host "GitHub 需要 1-2 分钟重新构建，稍后再刷新页面。"
+
